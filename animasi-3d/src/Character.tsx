@@ -9,8 +9,9 @@ const INK = "#3B1F1F";
 export type CharProps = {
   position: [number, number, number];
   scale?: number;
-  outfit: "plaid" | "tee";
-  hat: "ranger" | "beanie";
+  outfit: "plaid" | "tee" | "space";
+  hat: "ranger" | "beanie" | "helmet";
+  flag?: number; // 0..1 flag raised in the left hand
   walk?: number; // walk-cycle phase (radians); 0 = standing
   bob?: number; // vertical body offset
   talk?: number; // 0..1 mouth openness
@@ -82,6 +83,7 @@ export const Character: React.FC<CharProps> = ({
   mood = "smile",
   holdMug = false,
   tilt = 0,
+  flag = 0,
 }) => {
   const body = useMemo(() => pill(0.66, 0.92, 0.3), []);
   const bodyOutline = useMemo(() => pill(0.74, 1.0, 0.34), []);
@@ -122,7 +124,7 @@ export const Character: React.FC<CharProps> = ({
           <Basic color={INK} />
         </mesh>
         <mesh geometry={body} position={[0, 0.74, 0]}>
-          {outfit === "plaid" ? <Basic map={plaid} /> : <Basic color="#4F86C6" />}
+          {outfit === "plaid" ? <Basic map={plaid} /> : <Basic color={outfit === "space" ? "#F1F3F7" : "#4F86C6"} />}
         </mesh>
         {outfit === "plaid"
           ? [-1, 1].map((s) => (
@@ -133,6 +135,44 @@ export const Character: React.FC<CharProps> = ({
             ))
           : null}
 
+        {outfit === "space" ? (
+          <>
+            <mesh position={[0, 0.98, 0.006]}>
+              <boxGeometry args={[0.66, 0.08, 0.002]} />
+              <Basic color="#9AA3B5" />
+            </mesh>
+            <mesh position={[0, 1.3, 0.006]}>
+              <boxGeometry args={[0.26, 0.18, 0.002]} />
+              <Basic color="#5E6B85" />
+            </mesh>
+            {["#E85D4A", "#F2C84B", "#5FD08A"].map((c, i) => (
+              <mesh key={c} position={[-0.07 + i * 0.07, 1.3, 0.008]}>
+                <circleGeometry args={[0.025, 12]} />
+                <Basic color={c} />
+              </mesh>
+            ))}
+            <mesh position={[0, 1.2, -0.03]}>
+              <boxGeometry args={[0.86, 0.7, 0.02]} />
+              <Basic color="#B9C0CE" />
+            </mesh>
+          </>
+        ) : null}
+        {flag > 0 ? (
+          <group position={[-0.62, 0.4 - flag * 0.4, 0.05]}>
+            <mesh position={[0, 1.0, 0]}>
+              <boxGeometry args={[0.035, 2.0, 0.02]} />
+              <Basic color="#D8DCE4" />
+            </mesh>
+            <mesh position={[-0.28, 1.78, 0.005]} rotation={[0, 0, Math.sin(flag * 9) * 0.04]}>
+              <boxGeometry args={[0.54, 0.2, 0.002]} />
+              <Basic color="#E23B3B" />
+            </mesh>
+            <mesh position={[-0.28, 1.58, 0.005]}>
+              <boxGeometry args={[0.54, 0.2, 0.002]} />
+              <Basic color="#FFFFFF" />
+            </mesh>
+          </group>
+        ) : null}
         <Arm x={-0.31} angle={-0.12 - armL} />
         <Arm x={0.31} angle={0.12 + armR} mug={holdMug} />
 
@@ -175,7 +215,30 @@ export const Character: React.FC<CharProps> = ({
             <Basic color={INK} />
           </mesh>
 
-          {hat === "ranger" ? (
+          {hat === "helmet" ? (
+            <group>
+              <mesh position={[0, 0, -0.03]}>
+                <circleGeometry args={[0.78, 48]} />
+                <Basic color={INK} />
+              </mesh>
+              <mesh position={[0, 0, -0.025]}>
+                <circleGeometry args={[0.74, 48]} />
+                <Basic color="#DDE2EA" />
+              </mesh>
+              <mesh position={[0, 0, 0.03]}>
+                <circleGeometry args={[0.68, 48]} />
+                <meshBasicMaterial color="#9FD8FF" transparent opacity={0.22} toneMapped={false} depthWrite={false} />
+              </mesh>
+              <mesh position={[-0.3, 0.32, 0.035]} rotation={[0, 0, 0.7]}>
+                <ringGeometry args={[0.5, 0.56, 24, 1, 0.2, 0.9]} />
+                <meshBasicMaterial color="#FFFFFF" transparent opacity={0.7} toneMapped={false} depthWrite={false} />
+              </mesh>
+              <mesh position={[0.62, 0.45, -0.02]} rotation={[0, 0, -0.4]}>
+                <boxGeometry args={[0.03, 0.4, 0.01]} />
+                <Basic color={INK} />
+              </mesh>
+            </group>
+          ) : hat === "ranger" ? (
             <group position={[0, 0.36, 0.03]}>
               <mesh scale={[1, 0.22, 1]} position={[0, 0.02, -0.002]}>
                 <circleGeometry args={[0.92, 48]} />

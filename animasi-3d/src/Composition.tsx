@@ -3,24 +3,28 @@ import { Audio } from "@remotion/media";
 import { AbsoluteFill, Composition, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Scene } from "./Scene";
 import { DURATION, FPS, LINES } from "./timeline";
+import { SpaceFilm, SPACE_DURATION } from "./Space";
 
 export const MyComposition = () => {
   return (
-    <Composition id="WarungKopi3D" component={MyComponent} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
+    <>
+      <Composition id="WarungKopi3D" component={MyComponent} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
+      <Composition id="Antariksa" component={SpaceFilm} durationInFrames={SPACE_DURATION} fps={FPS} width={1080} height={1920} />
+    </>
   );
 };
 
 // Caption: white bold words, one highlighted on a yellow tag (like the reference)
-const Caption: React.FC = () => {
+export const Caption: React.FC<{ lines?: typeof LINES; top?: number }> = ({ lines = LINES, top = 1400 }) => {
   const frame = useCurrentFrame();
-  const line = LINES.find((l) => frame >= l.from && frame < l.to);
+  const line = lines.find((l) => frame >= l.from && frame < l.to);
   if (!line) return null;
   const words = line.text.split(" ");
   const hiWords = line.hi.split(" ");
   const hiStart = words.length - hiWords.length;
   const isHi = (i: number) => words.slice(i, i + hiWords.length).join(" ") === line.hi || (i >= hiStart && words.slice(hiStart).join(" ") === line.hi);
   return (
-    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1400 }}>
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: top }}>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 22px", maxWidth: 900 }}>
         {words.map((w, i) => {
           const at = line.from + i * 3;

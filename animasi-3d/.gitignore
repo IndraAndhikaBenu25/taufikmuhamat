@@ -6,3 +6,4 @@ dist
 # Ignore the output video from Git but not videos you import into src/.
 out
 !out/warung-kopi-3d.mp4
+!out/penjelajah-antariksa.mp4
