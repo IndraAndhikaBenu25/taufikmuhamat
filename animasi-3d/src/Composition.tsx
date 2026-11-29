@@ -1,0 +1,70 @@
+import { ThreeCanvas } from "@remotion/three";
+import { Audio } from "@remotion/media";
+import { AbsoluteFill, Composition, Easing, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Scene } from "./Scene";
+import { DURATION, FPS, LINES } from "./timeline";
+
+export const MyComposition = () => {
+  return (
+    <Composition id="WarungKopi3D" component={MyComponent} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
+  );
+};
+
+// Caption: white bold words, one highlighted on a yellow tag (like the reference)
+const Caption: React.FC = () => {
+  const frame = useCurrentFrame();
+  const line = LINES.find((l) => frame >= l.from && frame < l.to);
+  if (!line) return null;
+  const words = line.text.split(" ");
+  const hiWords = line.hi.split(" ");
+  const hiStart = words.length - hiWords.length;
+  const isHi = (i: number) => words.slice(i, i + hiWords.length).join(" ") === line.hi || (i >= hiStart && words.slice(hiStart).join(" ") === line.hi);
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 1400 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 22px", maxWidth: 900 }}>
+        {words.map((w, i) => {
+          const at = line.from + i * 3;
+          const hi = isHi(i);
+          return (
+            <span
+              key={i}
+              style={{
+                fontFamily: "'DejaVu Sans', Arial, sans-serif",
+                fontWeight: 900,
+                fontSize: 76,
+                lineHeight: 1.25,
+                color: hi ? "#2A1A10" : "#FFFFFF",
+                background: hi ? "#FFD95A" : "transparent",
+                borderRadius: 16,
+                padding: hi ? "0 16px" : 0,
+                textShadow: hi ? "none" : "0 5px 0 #2A1A10, 0 0 18px rgba(0,0,0,0.45)",
+                WebkitTextStroke: hi ? "0" : "3px #2A1A10",
+                opacity: interpolate(frame, [at, at + 3], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+                scale: interpolate(frame, [at, at + 6], [0.6, 1], {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                  easing: Easing.bezier(0.34, 1.56, 0.64, 1),
+                }),
+              }}
+            >
+              {w}
+            </span>
+          );
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const MyComponent: React.FC = () => {
+  const { width, height } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#E9E4DA" }}>
+      <ThreeCanvas width={width} height={height} shadows camera={{ fov: 50, position: [0, 2, 7], near: 0.1, far: 100 }}>
+        <Scene />
+      </ThreeCanvas>
+      <Caption />
+      <Audio src={staticFile("audio.wav")} />
+    </AbsoluteFill>
+  );
+};
