@@ -5,12 +5,14 @@ import { Scene } from "./Scene";
 import { DURATION, FPS, LINES } from "./timeline";
 import { SpaceFilm, SPACE_DURATION } from "./Space";
 import { SpaceV2, V2_DURATION } from "./v2/SpaceV2";
+import { TemplateEpisode, TEMPLATE_DURATION } from "./template/Template";
 
 export const MyComposition = () => {
   return (
     <>
       <Composition id="WarungKopi3D" component={MyComponent} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="Antariksa" component={SpaceFilm} durationInFrames={SPACE_DURATION} fps={FPS} width={1080} height={1920} />
+      <Composition id="Template" component={TemplateEpisode} durationInFrames={TEMPLATE_DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="AntariksaV2" component={SpaceV2} durationInFrames={V2_DURATION} fps={FPS} width={1080} height={1920} />
     </>
   );
