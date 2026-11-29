@@ -105,14 +105,14 @@ export const Bolt: React.FC<{frame: number}> = ({frame}) => {
   });
   if (vis < 0) return null;
   const pos: [number, number, number][] = [
-    [-30, 30, -70],
-    [25, 32, -80],
-    [-12, 30, -60],
-    [30, 30, -40],
-    [-40, 30, -50],
+    [-12, 30, -40],
+    [16, 30, -60],
+    [0, 15.6 + 26, -6],
+    [-10, 30, 70],
+    [12, 30, 75],
   ];
   return (
-    <sprite position={pos[vis]} scale={[14, 56, 1]}>
+    <sprite position={pos[vis]} scale={vis === 2 ? [9, 52, 1] : [14, 56, 1]}>
       <spriteMaterial map={boltTex()} transparent depthWrite={false} fog={false} />
     </sprite>
   );
@@ -296,7 +296,7 @@ export const Rain: React.FC<{frame: number; center: THREE.Vector3; wind: number;
     let hidden = y < 0;
     if (x > -5.3 && x < 5.3 && z > -2.2 && z < 2.0 && y < 6.2) hidden = true; // under terrace roof
     if (x > -6.7 && x < 6.7 && z < -2.0 && z > -8.2 && y < 8) hidden = true; // inside hall
-    if (Math.hypot(x - cam[0], y - cam[1], z - cam[2]) < 2.2) hidden = true;
+    if (Math.hypot(x - cam[0], y - cam[1], z - cam[2]) < 1.1) hidden = true;
     dummy.position.set(x, y, z);
     dummy.rotation.set(0, 0, -tilt);
     dummy.scale.setScalar(hidden ? 0 : 1);

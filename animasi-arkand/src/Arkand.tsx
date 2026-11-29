@@ -26,7 +26,7 @@ const SCARF = '#c8423a';
 const STRAP = '#7a4a2a';
 const OL = 0.028;
 
-export const Arkand: React.FC<{pose: Pose}> = ({pose}) => {
+export const Arkand: React.FC<{pose: Pose; pov?: boolean}> = ({pose, pov = false}) => {
   const {phase, walkAmt, sit, time, gust} = pose;
   const sw = Math.sin(phase) * walkAmt;
   const bob = Math.abs(Math.cos(phase)) * 0.05 * walkAmt;
@@ -61,7 +61,7 @@ export const Arkand: React.FC<{pose: Pose}> = ({pose}) => {
           <T kind="box" args={[0.08, 0.95, 0.05]} color={STRAP} ol={0.018} position={[0.02, 0.45, -0.27]} rotation={[-0.12, 0, -0.72]} />
           <T kind="box" args={[0.16, 0.34, 0.42]} color="#8b5a33" ol={OL} position={[-0.38, 0.12, 0.02]} rotation={[0, 0, -0.12 + sw * 0.1]} />
           {/* arms */}
-          {(
+          {!pov && (
             [
               [0.4, pose.armL, 1],
               [-0.4, pose.armR, -1],
@@ -74,6 +74,7 @@ export const Arkand: React.FC<{pose: Pose}> = ({pose}) => {
             </group>
           ))}
           {/* scarf */}
+          {pov ? null : <>
           <T kind="torus" args={[0.25, 0.08, 20]} color={SCARF} ol={0.022} position={[0, 0.84, 0]} rotation={[Math.PI / 2, 0, 0]} />
           <group position={[0.12, 0.82, -0.2]} rotation={[0.3, -0.9, 1.25 + flutter(0) * 0.4]}>
             <T kind="box" args={[0.17, 0.32, 0.04]} color={SCARF} ol={0.018} position={[0, -0.15, 0]} />
@@ -84,7 +85,9 @@ export const Arkand: React.FC<{pose: Pose}> = ({pose}) => {
               </group>
             </group>
           </group>
+          </>}
           {/* head */}
+          {pov ? null : (
           <group position={[0, 0.98, 0]} rotation={[pose.headX, 0, pose.headZ]}>
             <group position={[0, 0.5, 0]}>
               <T kind="sphere" args={[0.56, 32, 24]} color={SKIN} ol={0.034} />
@@ -110,6 +113,7 @@ export const Arkand: React.FC<{pose: Pose}> = ({pose}) => {
               <T kind="sphere" args={[0.1]} color={SKIN} ol={0.02} position={[-0.55, -0.05, 0]} scale={[0.5, 1, 0.8]} />
             </group>
           </group>
+          )}
         </group>
       </group>
     </group>

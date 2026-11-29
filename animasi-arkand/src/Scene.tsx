@@ -4,18 +4,19 @@ import {useThree} from '@react-three/fiber';
 import {Arkand, Pose} from './Arkand';
 import {Palace} from './Palace';
 import {Bolt, City, Ground, Lantern, Leaves, Rain, Sky, Splashes, Trees} from './World';
+import {Mist, RainSheets, RoofDrips, Stranger, StrikeFX} from './FX';
+import {T} from './toon';
 import {
-  ASLEEP, LOCK_BREAK, PUSH1, PUSH2, SHAKE, SIT, TURN, YAWN,
-  charAt, clamp, gustAt, easeInOut, easeOut, flashAt, lerp, range, smooth,
+  LIGHTNING, CLOSE_STRIKE, LOCK_BREAK, PUSH1, PUSH2, SHIELD, STUMBLE, LOOK_UP, LOOK_LOCK, SLUMP, RECOIL,
+  LOOK_TOWER, TURN, WIPE, SIT, YAWN, EYES_SHUT, PEEK,
+  bump, charAt, clamp, gustAt, easeInOut, flashAt, lerp, range, smooth,
 } from './timeline';
 
 type V3 = [number, number, number];
-const v = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
-// facing angle (model faces +z)
+// facing angle of the body (model faces +z)
 const facingAt = (f: number) => {
-  if (f >= TURN[0]) return lerp(Math.PI, 0.12, easeInOut(range(f, TURN[0], TURN[1])));
+  if (f >= TURN[0]) return lerp(Math.PI, 0.05, easeInOut(range(f, TURN[0], TURN[1])));
   for (let k = Math.floor(f); k >= 0; k--) {
     const a = charAt(k);
     const b = charAt(k + 1);
@@ -24,265 +25,255 @@ const facingAt = (f: number) => {
   return Math.PI;
 };
 
-const poseAt = (f: number): {pose: Pose; pos: V3; rotY: number} => {
+// ---------------- body pose (only legs/torso are seen in POV) ----------------
+const bodyAt = (f: number): {pose: Pose; pos: V3; rotY: number} => {
   const c = charAt(f);
   const time = f / 30;
-  const gust = gustAt(f);
   let walkAmt = c.walkAmt;
   let phase = c.phase;
-  const sw = Math.sin(phase) * walkAmt;
+  if (f >= TURN[0] && f <= TURN[1] + 4) {
+    walkAmt = 0.45 * Math.sin(range(f, TURN[0], TURN[1] + 4) * Math.PI);
+    phase = (f - TURN[0]) * 0.32;
+  }
+  const s = smooth(range(f, SIT[0], SIT[1]));
+  const slump = bump(f, SLUMP[0], SLUMP[1], 10);
+  const stumble = bump(f, STUMBLE[0] + 4, STUMBLE[1] - 8, 6);
   const pose: Pose = {
     phase, walkAmt,
-    hunch: 0.26,
-    armL: [-sw * 0.55, 0.12],
-    armR: [sw * 0.55, 0.12],
-    headX: 0.08, headZ: 0,
-    eyeOpen: 0.62, mouth: 0, sit: 0, shake: 0, time, gust,
+    hunch: lerp(0.24 + slump * 0.35 + stumble * 0.4, -0.14, s),
+    armL: [0, 0], armR: [0, 0],
+    headX: 0, headZ: 0, eyeOpen: 1, mouth: 0,
+    sit: s, shake: 0, time, gust: gustAt(f),
   };
-  // blinking
-  const bl = f % 83;
-  if (bl < 4) pose.eyeOpen *= 0.15;
-
-  // S2: shield face from the wind with right arm
-  if (f < 335) {
-    const up = smooth(range(f, 160, 180)) * (1 - smooth(range(f, 300, 322)));
-    pose.armR = [lerp(sw * 0.55, -2.05 + Math.sin(time * 5) * 0.06, up), lerp(0.12, -0.55, up)];
-    pose.hunch = 0.3 + Math.sin(phase * 2) * 0.02;
-    pose.headX = 0.12 + up * 0.08;
-  }
-  // S3: at the gate
-  const reach = (a: number, b: number) => smooth(range(f, a - 12, a)) * (1 - smooth(range(f, b, b + 10)));
-  const p1 = reach(PUSH1[0], PUSH1[1]);
-  const p2 = reach(PUSH2[0], PUSH2[1]);
-  const push = Math.max(p1, p2);
-  if (f >= 320 && f < 520) {
-    const jig = Math.sin(f * 2.3) * 0.06 * push;
-    pose.armL = [lerp(pose.armL[0], -1.5 + jig, push), lerp(0.12, -0.05, push)];
-    pose.armR = [lerp(pose.armR[0], -1.5 - jig, push), lerp(0.12, -0.05, push)];
-    pose.hunch = lerp(0.24, 0.42, push) + Math.sin(f * 2.3) * 0.03 * push;
-    // slump & sigh between pushes
-    const slump = smooth(range(f, 385, 400)) * (1 - smooth(range(f, 428, 440)));
-    pose.hunch += slump * 0.06;
-    pose.headX = 0.08 + slump * 0.14 - push * 0.1;
-    pose.eyeOpen = lerp(pose.eyeOpen, 0.4, slump);
-    pose.mouth = slump * 0.25 * Math.max(0, Math.sin(range(f, 400, 425) * Math.PI));
-    // startled when the gate flies open
-    const st = smooth(range(f, LOCK_BREAK, LOCK_BREAK + 6)) * (1 - smooth(range(f, 492, 512)));
-    pose.hunch = lerp(pose.hunch, -0.08, st);
-    pose.armL = [lerp(pose.armL[0], -0.9, st), lerp(pose.armL[1], 0.6, st)];
-    pose.armR = [lerp(pose.armR[0], -0.9, st), lerp(pose.armR[1], 0.6, st)];
-    pose.eyeOpen = lerp(pose.eyeOpen, 1.25, st);
-    pose.mouth = Math.max(pose.mouth, st * 0.45);
-    pose.headX -= st * 0.12;
-  }
-  // shake off the rain on the terrace
-  const sh = smooth(range(f, SHAKE[0], SHAKE[0] + 5)) * (1 - smooth(range(f, SHAKE[1] - 5, SHAKE[1])));
-  if (sh > 0) {
-    pose.shake = sh;
-    pose.armL = [lerp(pose.armL[0], -0.3, sh), lerp(pose.armL[1], 0.7 + Math.sin(f * 1.9) * 0.2, sh)];
-    pose.armR = [lerp(pose.armR[0], -0.3, sh), lerp(pose.armR[1], 0.7 + Math.cos(f * 1.9) * 0.2, sh)];
-    pose.headZ = Math.sin(f * 1.9) * 0.18 * sh;
-    pose.eyeOpen = lerp(pose.eyeOpen, 0.12, sh);
-    pose.hunch = lerp(pose.hunch, 0.1, sh);
-  }
-  if (f > SHAKE[1]) pose.hunch = 0.2;
-  // turning steps
-  if (f >= TURN[0] && f <= TURN[1] + 4) {
-    const k = Math.sin(range(f, TURN[0], TURN[1] + 4) * Math.PI);
-    walkAmt = 0.45 * k;
-    phase = (f - TURN[0]) * 0.32;
-    pose.walkAmt = walkAmt;
-    pose.phase = phase;
-    const s2 = Math.sin(phase) * walkAmt;
-    pose.armL = [-s2 * 0.5, 0.12];
-    pose.armR = [s2 * 0.5, 0.12];
-  }
-  // sit down against the wall
-  const s = smooth(range(f, SIT[0], SIT[1]));
-  if (f >= SIT[0]) {
-    pose.sit = s;
-    pose.hunch = lerp(0.2, -0.16, s);
-    pose.armL = [lerp(pose.armL[0], -0.75, s), lerp(0.12, 0.18, s)];
-    pose.armR = [lerp(pose.armR[0], -0.75, s), lerp(0.12, 0.18, s)];
-    pose.eyeOpen = lerp(pose.eyeOpen, 0.5, s);
-  }
-  // yawn + stretch
-  if (f >= YAWN[0] - 10 && f < YAWN[1] + 15) {
-    const y = Math.sin(clamp(range(f, YAWN[0], YAWN[1])) * Math.PI);
-    const st = smooth(range(f, YAWN[0], YAWN[0] + 14)) * (1 - smooth(range(f, YAWN[1] - 6, YAWN[1] + 12)));
-    pose.mouth = y;
-    pose.eyeOpen = lerp(pose.eyeOpen, 0.1, y);
-    pose.headX = -0.28 * y;
-    pose.armL = [lerp(pose.armL[0], -2.85, st), lerp(pose.armL[1], -0.25, st)];
-    pose.armR = [lerp(pose.armR[0], -2.85, st), lerp(pose.armR[1], -0.25, st)];
-    pose.hunch -= 0.1 * st;
-  }
-  // heavy eyes, nodding off
-  if (f >= YAWN[1] + 5) {
-    const k = range(f, YAWN[1] + 5, ASLEEP);
-    const droop = [0.55, 0.3, 0.5, 0.18, 0.35, 0.05, 0];
-    const idx = k * (droop.length - 1);
-    const i0 = Math.floor(idx);
-    const e = lerp(droop[i0], droop[Math.min(droop.length - 1, i0 + 1)], smooth(idx - i0));
-    pose.eyeOpen = f >= ASLEEP ? 0 : e;
-    const nod = f < 945 ? smooth(range(f, 920, 940)) * 0.3 * (1 - smooth(range(f, 940, 946))) : smooth(range(f, 950, ASLEEP + 10)) * 0.32;
-    pose.headX = nod;
-    pose.headZ = smooth(range(f, 950, ASLEEP + 15)) * 0.3;
-    pose.mouth = f > ASLEEP ? 0.12 + Math.sin(time * 1.6) * 0.04 : 0;
-    pose.hunch = -0.16 + (f > ASLEEP ? Math.sin(time * 1.6) * 0.025 : 0) + smooth(range(f, 950, ASLEEP)) * 0.06;
-    pose.armL = [-0.75, 0.22];
-    pose.armR = [-0.75, 0.22];
-  }
-
-  const sitBack = s * -0.42;
-  const pos: V3 = [c.x, c.y, c.z + sitBack];
-  return {pose, pos, rotY: facingAt(f)};
+  return {pose, pos: [c.x, c.y, c.z - s * 0.42], rotY: facingAt(f)};
 };
 
-// ---------------- camera ----------------
-const camAt = (f: number): {pos: V3; look: V3} => {
+// ---------------- POV camera ----------------
+export type Pov = {pos: THREE.Vector3; yaw: number; pitch: number; roll: number; fov: number};
+
+const shakeN = (f: number, k: number) => Math.sin(f * 1.7 + k) * 0.6 + Math.sin(f * 3.1 + k * 2) * 0.4;
+
+export const povAt = (f: number): Pov => {
+  const {pose, pos, rotY} = bodyAt(f);
   const c = charAt(f);
-  const cp: V3 = [c.x, c.y, c.z];
-  if (f < 150) {
-    const t = easeInOut(f / 150);
-    return {pos: v([17, 11, 37], [9.5, 5.8, 27], t), look: v([0, 4.5, 0], [0, 3.6, 4], t)};
+  const h = pose.hunch;
+  const hipY = 0.85 - pose.sit * 0.68;
+  // eye in model space (torso pivots at hips)
+  const ey = 1.48 * Math.cos(h) - 0.05 * Math.cos(h) - 0.42 * Math.sin(h);
+  const ez = 1.48 * Math.sin(h) - 0.05 * Math.sin(h) + 0.42 * Math.cos(h);
+  const p = new THREE.Vector3(pos[0] + Math.sin(rotY) * ez, pos[1] + hipY + ey, pos[2] + Math.cos(rotY) * ez);
+
+  const gust = gustAt(f);
+  const t = f / 30;
+  const walk = pose.walkAmt * (1 - pose.sit);
+  // head bob + breathing
+  p.y += Math.sin(c.phase * 2) * 0.045 * walk;
+  p.x += Math.sin(c.phase) * 0.03 * walk;
+  // wind shove
+  p.x += gust * 0.05 * Math.sin(t * 1.3);
+
+  let yaw = rotY - Math.PI;
+  let pitch = -0.04 + Math.sin(t * 2.3) * 0.012;
+  let roll = Math.sin(c.phase) * 0.018 * walk - gust * 0.03 * Math.sin(t * 0.9 + 1);
+  let fov = 58;
+
+  // waking up on the road: from looking at the mud up to the palace (revealed by lightning)
+  if (f < 110) pitch = lerp(-0.55, 0.14, easeInOut(range(f, 45, 100)));
+  // wind gust makes the head turn away
+  yaw += -0.12 * bump(f, 228, 250, 10);
+  roll += 0.12 * bump(f, 228, 252, 8);
+  // stumble
+  const st = bump(f, STUMBLE[0], STUMBLE[1] - 10, 5);
+  pitch -= 0.75 * st;
+  roll += 0.22 * st;
+  // gate: look up at the spikes, down at the padlock
+  pitch += 0.72 * bump(f, LOOK_UP[0], LOOK_UP[1], 10);
+  yaw += 0.08 * bump(f, LOOK_UP[0], LOOK_UP[1], 10);
+  pitch -= 0.42 * bump(f, LOOK_LOCK[0], LOOK_LOCK[1], 7);
+  pitch -= 0.08 * (bump(f, PUSH1[0], PUSH1[1], 6) + bump(f, PUSH2[0], PUSH2[1], 6));
+  pitch -= 0.75 * bump(f, SLUMP[0], SLUMP[1], 10);
+  // despair, looking at the sky -> the bolt strikes the keep
+  pitch += 0.62 * bump(f, 548, 566, 8) * (1 - range(f, 566, 600));
+  // recoil after the strike
+  const rc = bump(f, RECOIL[0], RECOIL[1], 4);
+  p.z += 0.55 * smooth(range(f, RECOIL[0], RECOIL[0] + 8)) * (1 - smooth(range(f, RECOIL[1], 600)));
+  roll += 0.08 * rc;
+  // look around the courtyard
+  yaw += -0.75 * bump(f, LOOK_TOWER[0], LOOK_TOWER[1], 12);
+  pitch += 0.32 * bump(f, LOOK_TOWER[0], LOOK_TOWER[1], 12);
+  pitch += 0.25 * bump(f, 688, 700, 6); // dark windows
+  pitch -= 0.3 * bump(f, 712, 740, 8); // watch the steps
+  // under the roof: turn back to watch the storm
+  // wipe face
+  pitch -= 0.05 * bump(f, WIPE[0], WIPE[1], 5);
+  // sit down
+  pitch -= 0.12 * bump(f, SIT[0] + 10, 930, 10);
+  // yawn
+  pitch += 0.3 * bump(f, YAWN[0], YAWN[1], 10);
+  // nodding off
+  if (f > 975) {
+    const k = range(f, 975, EYES_SHUT);
+    pitch -= 0.35 * k + 0.12 * Math.max(0, Math.sin(k * 14));
+    roll += 0.38 * smooth(k);
+    p.y -= 0.12 * smooth(k);
   }
-  if (f < 240) return {pos: add(cp, [1.7, 2.1, -4.4]), look: add(cp, [0, 2.0, 0])};
-  if (f < 330) {
-    const t = smooth(range(f, 240, 330));
-    return {pos: add(cp, [-1.5, 2.7, 5.0 - t * 0.8]), look: v(add(cp, [0, 2.2, 0]), [0, 3.0, 3], t * 0.6)};
+  // the peek
+  if (f >= PEEK[0] - 4) {
+    pitch = -0.08 - 0.03;
+    roll = 0.34;
+    yaw = rotY - Math.PI + 0.02;
+    fov = lerp(58, 36, smooth(range(f, PEEK[0], PEEK[0] + 25)));
   }
-  if (f < 400) {
-    const t = range(f, 330, 400);
-    return {pos: [1.2 - t * 0.2, 2.1, 4.4], look: [-0.2, 2.0, 7.4]};
-  }
-  if (f < 445) {
-    const t = range(f, 400, 445);
-    return {pos: [0.6, 2.0, 3.5 + t * 0.25], look: [-0.2, 2.35, 7.2]};
-  }
-  if (f < 505) {
-    const t = smooth(range(f, 445, 505));
-    return {pos: v([1.5, 2.4, 3.3], [1.7, 2.5, 2.9], t), look: [-0.4, 2.0, 6.8]};
-  }
-  if (f < 565) {
-    const t = smooth(range(f, 505, 565));
-    return {pos: v([1.7, 2.5, 2.9], [2.2, 2.8, 1.4], t), look: add(cp, [0, 1.9, 0])};
-  }
-  if (f < 668) return {pos: [4.8, 3.0, c.z + 2.4], look: add(cp, [0, 1.7, 0])};
-  if (f < 805) {
-    const t = smooth(range(f, 668, 805));
-    return {pos: v([0.1, 3.2, 3.4], [0.0, 3.0, 2.7], t), look: add(cp, [0, 1.8 - range(f, 790, 805) * 0.4, 0])};
-  }
-  const look: V3 = [-0.6, 2.4, -1.5];
-  const endS5: V3 = [-0.2, 2.65, 0.85];
-  if (f < 1000) {
-    const t = easeInOut(range(f, 805, 1000));
-    return {pos: v([0.25, 2.95, 2.5], endS5, t), look};
-  }
-  const t = range(f, 1000, 1140);
-  const B: V3 = [-0.4, 2.75, 4.6];
-  const C: V3 = [-3, 9.5, 24];
-  const pos = t < 0.35 ? v(endS5, B, Math.pow(t / 0.35, 2)) : v(B, C, easeOut((t - 0.35) / 0.65));
-  // keep the velocity continuous-ish at the joint
-  return {pos, look: v(look, [0, 3.6, 0], easeInOut(t))};
+
+  // camera shake: thunder, rattling, recoil
+  const flash = flashAt(f);
+  let sh = flash * 0.012 + (bump(f, PUSH1[0], PUSH1[1], 4) + bump(f, PUSH2[0], PUSH2[1], 4) * 1.5) * 0.02;
+  const ld = f - LIGHTNING[CLOSE_STRIKE];
+  if (ld >= 0 && ld < 40) sh += 0.06 * Math.exp(-ld / 10);
+  pitch += shakeN(f, 1) * sh;
+  yaw += shakeN(f, 4) * sh;
+  roll += shakeN(f, 7) * sh * 0.6;
+  return {pos: p, yaw, pitch, roll, fov};
 };
 
-const CameraRig: React.FC<{frame: number; flash: number}> = ({frame, flash}) => {
+const CameraRig: React.FC<{pov: Pov}> = ({pov}) => {
   const {camera} = useThree();
-  const {pos, look} = camAt(frame);
-  const t = frame / 30;
-  const shake = 0.015 + flash * 0.04;
-  camera.position.set(pos[0] + Math.sin(t * 7.1) * shake, pos[1] + Math.sin(t * 9.3 + 1) * shake, pos[2]);
-  camera.lookAt(look[0], look[1], look[2]);
+  camera.position.copy(pov.pos);
+  camera.rotation.set(pov.pitch, pov.yaw, pov.roll, 'YXZ');
   const pc = camera as THREE.PerspectiveCamera;
-  pc.fov = 52;
-  pc.near = 0.1;
+  pc.fov = pov.fov;
+  pc.near = 0.04;
   pc.far = 900;
   pc.updateProjectionMatrix();
+  pc.updateMatrixWorld();
   return null;
 };
 
+// ---------------- first-person arms (attached to the camera) ----------------
+const SKIN = '#ebe8e1';
+const SHIRT = '#4f9d4a';
+const up = new THREE.Vector3(0, 1, 0);
+
+const Limb: React.FC<{s: THREE.Vector3; h: THREE.Vector3; left?: boolean}> = ({s, h, left}) => {
+  const dir = h.clone().sub(s);
+  const len = dir.length();
+  dir.normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(up, dir);
+  const e = new THREE.Euler().setFromQuaternion(q);
+  const mid = s.clone().add(h).multiplyScalar(0.5);
+  const sleeveEnd = s.clone().addScaledVector(dir, len * 0.42);
+  const sMid = s.clone().add(sleeveEnd).multiplyScalar(0.5);
+  return (
+    <group>
+      <T kind="capsule" args={[0.032, Math.max(0.01, len - 0.06)]} color={SKIN} ol={0.006} position={[mid.x, mid.y, mid.z]} rotation={[e.x, e.y, e.z]} />
+      <T kind="capsule" args={[0.045, Math.max(0.01, len * 0.42)]} color={SHIRT} ol={0.006} position={[sMid.x, sMid.y, sMid.z]} rotation={[e.x, e.y, e.z]} />
+      <T kind="sphere" args={[0.05, 16, 12]} color={SKIN} ol={0.007} position={[h.x, h.y, h.z]} />
+      <T kind="sphere" args={[0.02, 10, 8]} color={SKIN} ol={0.005} position={[h.x + (left ? 0.04 : -0.04), h.y + 0.02, h.z + 0.01]} />
+    </group>
+  );
+};
+
+type HP = [number, number, number];
+const mixP = (a: HP, b: HP, t: number): HP => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+const handsAt = (f: number): {r: HP; l: HP} => {
+  const c = charAt(f);
+  const sw = Math.sin(c.phase) * c.walkAmt;
+  let r: HP = [0.3, -0.78 + sw * 0.04, -0.28 - sw * 0.08];
+  let l: HP = [-0.3, -0.78 - sw * 0.04, -0.28 + sw * 0.08];
+  const g = gustAt(f);
+  // shield the face from the wind
+  const sh = bump(f, SHIELD[0], SHIELD[1], 14) * (1 - bump(f, STUMBLE[0], STUMBLE[1], 4));
+  r = mixP(r, [0.1 + Math.sin(f * 0.3) * 0.01 * g, -0.15 + Math.sin(f * 0.21) * 0.015, -0.42], sh);
+  // stumble: both hands out
+  const stb = bump(f, STUMBLE[0] + 2, STUMBLE[1] - 6, 5);
+  r = mixP(r, [0.2, -0.42, -0.55], stb);
+  l = mixP(l, [-0.22, -0.44, -0.55], stb);
+  // grab bars and shake
+  const pu = Math.max(bump(f, PUSH1[0], PUSH1[1], 8), bump(f, PUSH2[0], PUSH2[1], 8));
+  const j = Math.sin(f * 2.3) * 0.03 * pu;
+  r = mixP(r, [0.17 + j, -0.1 + j * 0.5, -0.78], pu);
+  l = mixP(l, [-0.19 - j, -0.12 - j * 0.5, -0.78], pu);
+  // slump: hands on knees
+  const sl = bump(f, SLUMP[0], SLUMP[1], 10);
+  r = mixP(r, [0.24, -0.5, -0.55], sl);
+  l = mixP(l, [-0.24, -0.5, -0.55], sl);
+  // recoil: palms up
+  const rc = bump(f, RECOIL[0], RECOIL[1], 4);
+  r = mixP(r, [0.2, -0.02, -0.45], rc);
+  l = mixP(l, [-0.22, 0.0, -0.45], rc);
+  // wipe the rain off the face
+  const w = range(f, WIPE[0], WIPE[1]);
+  const wi = bump(f, WIPE[0], WIPE[1], 6);
+  r = mixP(r, [lerp(0.3, -0.25, w), 0.03 - w * 0.15, -0.5], wi);
+  l = mixP(l, [lerp(-0.4, 0.2, clamp(w * 1.2 - 0.2)), -0.1 - w * 0.12, -0.52], wi);
+  // seated: hands on thighs
+  const s = smooth(range(f, SIT[0] + 10, SIT[1]));
+  r = mixP(r, [0.22, -0.62, -0.62], s);
+  l = mixP(l, [-0.22, -0.62, -0.62], s);
+  // yawn: hand over the mouth
+  const y = bump(f, YAWN[0], YAWN[1], 10);
+  r = mixP(r, [0.03, -0.26, -0.34], y);
+  return {r, l};
+};
+
+const FPArms: React.FC<{frame: number; pov: Pov}> = ({frame, pov}) => {
+  if (frame >= EYES_SHUT) return null;
+  const {r, l} = handsAt(frame);
+  const sR = new THREE.Vector3(0.3, -0.55, 0.12);
+  const sL = new THREE.Vector3(-0.3, -0.55, 0.12);
+  return (
+    <group position={pov.pos} rotation={new THREE.Euler(pov.pitch, pov.yaw, pov.roll, 'YXZ')}>
+      <Limb s={sR} h={new THREE.Vector3(...r)} />
+      <Limb s={sL} h={new THREE.Vector3(...l)} left />
+    </group>
+  );
+};
+
+// ---------------- scene ----------------
 export const Scene: React.FC<{frame: number}> = ({frame}) => {
   const {scene} = useThree();
   const flash = flashAt(frame);
   const gust = gustAt(frame);
   const fogCol = useMemo(() => new THREE.Color(), []);
-  fogCol.set('#1a2034').lerp(new THREE.Color('#6d7aa8'), flash * 0.6);
-  if (!scene.fog) scene.fog = new THREE.Fog('#1a2034', 22, 140);
+  fogCol.set('#1a2034').lerp(new THREE.Color('#7884b4'), flash * 0.6);
+  if (!scene.fog) scene.fog = new THREE.Fog('#1a2034', 20, 130);
   (scene.fog as THREE.Fog).color.copy(fogCol);
   scene.background = fogCol;
 
-  const {pose, pos, rotY} = poseAt(frame);
-  const cam = camAt(frame);
-  const center = new THREE.Vector3(cam.pos[0] * 0.5 + cam.look[0] * 0.5, cam.pos[1], cam.pos[2] * 0.5 + cam.look[2] * 0.5);
+  const {pose, pos, rotY} = bodyAt(frame);
+  const pov = povAt(frame);
+  const fwd = new THREE.Vector3(-Math.sin(pov.yaw), 0, -Math.cos(pov.yaw));
+  const center = pov.pos.clone().addScaledVector(fwd, 5);
+  const camArr: V3 = [pov.pos.x, pov.pos.y, pov.pos.z];
+  const strike = frame >= LOCK_BREAK - 2 && frame < LOCK_BREAK + 60;
 
   return (
     <>
-      <CameraRig frame={frame} flash={flash} />
-      <ambientLight intensity={0.55 + flash * 1.8} color="#7c8cc4" />
-      <hemisphereLight args={['#5d6fae', '#1d2420', 0.6 + flash]} />
-      <directionalLight position={[-12, 20, 14]} intensity={1.2 + flash * 4.5} color="#a9b8ff" />
+      <CameraRig pov={pov} />
+      <ambientLight intensity={0.5 + flash * 1.8} color="#7c8cc4" />
+      <hemisphereLight args={['#5d6fae', '#1d2420', 0.55 + flash]} />
+      <directionalLight position={[-12, 20, 14]} intensity={1.1 + flash * 4.5} color="#a9b8ff" />
       <directionalLight position={[10, 6, -10]} intensity={0.5} color="#e06fb0" />
       <Sky time={frame / 30} flash={flash} />
       <Bolt frame={frame} />
+      {strike ? <StrikeFX frame={frame} /> : null}
       <City />
       <Ground frame={frame} />
+      <Mist frame={frame} />
       <Trees frame={frame} gust={gust} />
       <Palace frame={frame} />
       <Lantern frame={frame} gust={gust} />
+      <RoofDrips frame={frame} />
+      <Stranger frame={frame} />
       <group position={pos} rotation={[0, rotY, 0]}>
-        <Arkand pose={pose} />
-        {/* wet shadow blob */}
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, pose.sit * 0.35]}>
-          <circleGeometry args={[0.55 + pose.sit * 0.35, 20]} />
-          <meshBasicMaterial color="#0d1018" transparent opacity={0.45} depthWrite={false} />
-        </mesh>
+        <Arkand pose={pose} pov />
       </group>
-      <Zzz frame={frame} pos={pos} />
-      <Rain frame={frame} center={center} wind={gust} cam={cam.pos} />
+      <FPArms frame={frame} pov={pov} />
+      <Rain frame={frame} center={center} wind={gust} cam={camArr} />
+      <RainSheets frame={frame} cam={pov.pos} yaw={pov.yaw} gust={gust} />
       <Splashes frame={frame} center={center} />
-      <Leaves frame={frame} center={center} gust={gust} cam={cam.pos} />
+      <Leaves frame={frame} center={center} gust={gust} cam={camArr} />
     </>
   );
 };
-
-// floating "Z z z" while sleeping
-const zTex = (() => {
-  let tex: THREE.CanvasTexture | null = null;
-  return () => {
-    if (tex) return tex;
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const g = c.getContext('2d')!;
-    g.font = '900 104px Inter, sans-serif';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineWidth = 16;
-    g.strokeStyle = '#16121f';
-    g.strokeText('Z', 64, 68);
-    g.fillStyle = '#C8F53A';
-    g.fillText('Z', 64, 68);
-    tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  };
-})();
-
-const Zzz: React.FC<{frame: number; pos: V3}> = ({frame, pos}) => {
-  if (frame < ASLEEP + 8) return null;
-  return (
-    <group position={[pos[0] + 0.45, pos[1] + 2.9, pos[2] + 0.3]}>
-      {[0, 1, 2].map((i) => {
-        const p = (((frame - ASLEEP) / 55 + i / 3) % 1 + 1) % 1;
-        const s = 0.18 + p * 0.3;
-        const op = Math.sin(p * Math.PI);
-        return (
-          <sprite key={i} position={[p * 0.7 + Math.sin(p * 6 + i) * 0.1, p * 1.3, 0]} scale={[s, s, s]}>
-            <spriteMaterial map={zTex()} transparent opacity={op} depthWrite={false} fog={false} />
-          </sprite>
-        );
-      })}
-    </group>
-  );
-};
-

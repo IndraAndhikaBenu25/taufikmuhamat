@@ -1,6 +1,6 @@
 # Arkand - Episode 1: Tiba di Kerajaan Terbengkalai
 
-Animasi toon-shaded 3D (9:16, 1080x1920, 30 fps, 38 detik). Remotion + three.js (@remotion/three).
+Animasi toon-shaded 3D (9:16, 1080x1920, 30 fps, 43 detik), kamera POV orang pertama (lewat mata Arkand). Remotion + three.js (@remotion/three).
 
 Cerita: di tengah hujan deras dan angin kencang, Arkand tiba di sebuah kerajaan tua yang
 terbengkalai di pinggir kota. Gerbangnya terkunci; ia mencoba mendorongnya sampai kelelahan.
@@ -11,7 +11,9 @@ mengibaskan air hujan, duduk bersandar di dinding, menguap, lalu tertidur. "BERS
 - `src/Arkand.tsx`   - karakter (kepala bulat besar, rambut mangkok, kaos hijau, tas selempang, syal merah)
 - `src/Palace.tsx`   - kerajaan: tembok, gerbang besi, teras, aula, menara rusak
 - `src/World.tsx`    - langit badai (shader), kota di kejauhan, hujan, cipratan, daun, pohon, lentera
-- `src/Scene.tsx`    - pose per frame + kamera; `src/Overlay.tsx` - kartu episode, caption lime, judul penutup
+- `src/Scene.tsx`    - kamera POV (bob kepala, guncangan, tengok kiri/kanan) + tangan Arkand di layar
+- `src/FX.tsx`       - tirai hujan, kabut, air menetes dari atap, petir menyambar menara, sosok misterius
+- `src/Overlay.tsx`  - kelopak mata, tetesan hujan di lensa, grain, vignette detak jantung, caption, judul penutup
 - `scripts/gen-audio.ts` - semua suara dibuat dari kode (hujan, angin, petir, langkah, gerbang, musik)
 
 ```bash

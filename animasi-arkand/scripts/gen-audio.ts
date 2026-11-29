@@ -2,7 +2,7 @@
 // Run: node scripts/gen-audio.ts
 import {writeFileSync} from 'node:fs';
 import {
-  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, ASLEEP,
+  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, CLOSE_STRIKE, SHELTER, STUMBLE, SLUMP, YAWN, EYES_SHUT, PEEK, END_TITLE, WIPE,
   charAt, gustAt, clamp,
 } from '../src/timeline.ts';
 
@@ -31,7 +31,8 @@ const add = (i: number, v: number, pan = 0) => {
   for (let i = 0; i < N; i++) {
     const f = (i / SR) * FPS;
     const c = charAt(f);
-    const sheltered = c.z < 1.0 && f > 690 ? 1 : 0;
+    const sheltered = clamp((f - SHELTER) / 20) * (f < EYES_SHUT ? 1 : 0.6);
+    void c;
     // rain: filtered white noise + sparse drops
     const n = noise();
     lp1 += 0.35 * (n - lp1);
@@ -40,7 +41,8 @@ const add = (i: number, v: number, pan = 0) => {
     lp2 += 0.08 * (n - lp2);
     let rain = hp * 0.22 + lp2 * 0.18;
     if (rnd() < 0.0025) rain += noise() * 0.25;
-    const rainVol = 0.9 - sheltered * 0.3;
+    const rainVol = 0.9 - sheltered * 0.25;
+    if (sheltered > 0) rain = rain * (1 - sheltered * 0.5) + lp2 * sheltered * 0.25; // muffled under the roof
     // wind: brown noise through a moving resonant band
     const g = gustAt(f);
     br = (br + noise() * 0.02) * 0.998;
@@ -64,10 +66,10 @@ const add = (i: number, v: number, pan = 0) => {
 }
 // ---------- thunder ----------
 LIGHTNING.forEach((Lf, idx) => {
-  const start = fr(Lf + 4 + idx * 3);
+  const start = fr(idx === CLOSE_STRIKE ? Lf : Lf + 4 + idx * 3);
   const len = SR * 4.5;
   let b = 0, lp = 0;
-  const near = idx === 2 ? 1.6 : idx === 0 ? 1.2 : 1.0;
+  const near = idx === CLOSE_STRIKE ? 2.2 : idx === 0 ? 1.2 : 1.0;
   for (let j = 0; j < len; j++) {
     const t = j / SR;
     b = (b + noise() * 0.05) * 0.997;
@@ -156,26 +158,97 @@ const tone = (startS: number, durS: number, freq: number, amp: number, attack = 
   }
 };
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
-// slow sad pad: Am - F - C - G - Am - Dm - F - E
-const chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62], [57, 60, 64], [50, 53, 57], [53, 57, 60], [52, 56, 59], [57, 60, 64]];
+// slow sad pad: Am - F - C - G - Am - Dm - F - E ...
+const chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62], [57, 60, 64], [50, 53, 57], [53, 57, 60], [52, 56, 59], [57, 60, 64], [53, 57, 60]];
 chords.forEach((ch, i) => {
   const st = 1 + i * 4;
-  if (st > 34) return;
-  ch.forEach((m, k) => tone(st, 3.6, hz(m), 0.022, 1.2, 2.0, (k - 1) * 0.3));
-  tone(st, 3.6, hz(ch[0] - 12), 0.03, 1.0, 2.0);
+  if (st > 38) return;
+  const tenseCut = st > 13 && st < 19 ? 0.4 : 1; // pad drops out at the gate (drone takes over)
+  ch.forEach((m, k) => tone(st, 3.6, hz(m), 0.022 * tenseCut, 1.2, 2.0, (k - 1) * 0.3));
+  tone(st, 3.6, hz(ch[0] - 12), 0.03 * tenseCut, 1.0, 2.0);
 });
+// tension drone at the gate, rising
+{
+  const s0 = fr(380), s1 = fr(LOCK_BREAK);
+  for (let i = s0; i < s1 + SR; i++) {
+    const t = (i - s0) / SR;
+    const k = Math.min(1, (i - s0) / (s1 - s0));
+    const env = Math.min(1, t / 2) * (i > s1 ? Math.exp(-(i - s1) / (SR * 0.15)) : 1);
+    const f0 = 55 * (1 + k * 0.06);
+    const v = Math.sin(2 * Math.PI * f0 * t) + 0.5 * Math.sin(2 * Math.PI * f0 * 1.5 * t + 1) + 0.3 * Math.sin(2 * Math.PI * f0 * 2.02 * t);
+    add(i, v * env * (0.03 + k * 0.05));
+  }
+}
+// heavy breathing (POV): filtered noise in/out
+{
+  let lp = 0, bp = 0, bl = 0;
+  for (let i = 0; i < N; i++) {
+    const f = (i / SR) * FPS;
+    if (f > EYES_SHUT + 10 || f < 30) continue;
+    const tired = f < 380 ? 0.8 : f < LOCK_BREAK ? 1.1 : f < SHELTER ? 0.8 : f < YAWN[0] ? 0.5 : 0.3;
+    const rate = f < LOCK_BREAK ? 0.55 : 0.4;
+    const ph = ((i / SR) * rate) % 1;
+    const env = Math.pow(Math.sin(ph * Math.PI), 2) * (ph < 0.5 ? 1 : 0.7);
+    const n = noise();
+    lp += 0.25 * (n - lp);
+    const fc = ph < 0.5 ? 0.09 : 0.12;
+    bl += fc * bp; const h = lp - bl - 0.6 * bp; bp += fc * h;
+    add(i, bp * env * 0.09 * tired);
+  }
+}
+// heartbeat at the gate and at the peek
+const heart = (f: number, amp: number) => {
+  const s0 = fr(f);
+  for (let j = 0; j < SR * 0.25; j++) {
+    const t = j / SR;
+    add(s0 + j, Math.sin(2 * Math.PI * 52 * t) * Math.exp(-t * 18) * amp);
+    add(s0 + j + Math.floor(SR * 0.22), Math.sin(2 * Math.PI * 46 * t) * Math.exp(-t * 20) * amp * 0.7);
+  }
+};
+for (let f = PUSH1[0] - 20; f < LOCK_BREAK; f += 17) heart(f, 0.25);
+for (let f = PEEK[0]; f < PEEK[1] + 15; f += 13) heart(f, 0.35);
+// stumble thud + splash
+{
+  const s0 = fr(STUMBLE[0] + 10);
+  for (let j = 0; j < SR * 0.4; j++) {
+    const t = j / SR;
+    add(s0 + j, Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t * 14) * 0.5 + noise() * Math.exp(-t * 18) * 0.35);
+  }
+}
+void SLUMP;
+// wipe rustle
+{
+  const s0 = fr(WIPE[0]);
+  let lp = 0;
+  for (let j = 0; j < SR * 1.0; j++) {
+    const t = j / SR;
+    lp += 0.3 * (noise() - lp);
+    add(s0 + j, lp * Math.sin(Math.min(1, t) * Math.PI) * 0.18);
+  }
+}
+// roof drips while sheltered
+for (let f = SHELTER; f < DURATION - 20; f += 3 + Math.floor(rnd() * 5)) {
+  const s0 = fr(f);
+  const p = 1200 + rnd() * 1500;
+  for (let j = 0; j < SR * 0.05; j++) add(s0 + j, Math.sin(2 * Math.PI * p * (j / SR) * (1 + j / SR * 4)) * Math.exp(-(j / SR) * 80) * 0.06, rnd() - 0.5);
+}
 // lullaby music box while he falls asleep
-const lull = [76, 72, 69, 72, 74, 71, 67, 71, 72, 69, 64, 69, 71, 68, 64];
-lull.forEach((m, i) => tone(26.2 + i * 0.5, 0.1, hz(m), 0.05, 0, 0.1, 0.25, true));
+const lull = [76, 72, 69, 72, 74, 71, 67, 71, 72, 69, 64, 69, 71, 68, 64, 69];
+lull.forEach((m, i) => tone(31.0 + i * 0.5, 0.1, hz(m), 0.05, 0, 0.1, 0.25, true));
+// peek: dissonant sting
+{
+  const st = (PEEK[0] + 2) / FPS;
+  [56, 57, 63, 68].forEach((m, k) => tone(st, 1.2, hz(m), 0.04, 0.02, 1.2, (k - 1.5) * 0.4));
+  tone(st, 1.4, hz(33), 0.12, 0.01, 1.5);
+}
 // "BERSAMBUNG" sting
 {
-  const st = 1058 / FPS;
+  const st = END_TITLE / FPS;
   tone(st, 2.5, hz(45), 0.09, 0.01, 2.5);
   [57, 60, 64, 69].forEach((m, k) => tone(st + k * 0.06, 2.6, hz(m), 0.03, 0.05, 2.0, (k - 1.5) * 0.3));
   const s = Math.floor(st * SR);
   for (let j = 0; j < SR * 1.5; j++) add(s + j, noise() * Math.exp(-(j / SR) * 5) * 0.12);
 }
-void ASLEEP;
 
 // ---------- master: soft clip + normalize ----------
 let peak = 0;
