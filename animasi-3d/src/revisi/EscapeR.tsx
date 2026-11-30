@@ -500,9 +500,13 @@ const ReverseShot: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
+const Act2Switch: React.FC = () => {
+  const f = useCurrentFrame();
+  return f >= P.entry && f < P.clouds ? <ReverseShot f={f} /> : <Act2World />;
+};
+
 const Act2World: React.FC = () => {
   const f = useCurrentFrame();
-  if (f >= P.entry && f < P.clouds) return <ReverseShot f={f} />;
   const { camera } = useThree();
   const damaged = f >= P.hit ? 1 : 0;
   const pull = k(f, [P.pull, P.pull + 20], [0, 1]);
@@ -678,7 +682,7 @@ export const Act2: React.FC = () => {
       <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true }} camera={{ fov: 66, position: [0, 1.6, 0], near: 0.02, far: 1500 }}>
         <RealCtx.Provider value>
           <Env />
-          <Act2World />
+          <Act2Switch />
         </RealCtx.Provider>
       </ThreeCanvas>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 40%, rgba(255,140,40,0) 30%, rgba(255,90,20,${heat}) 100%)` }} />
