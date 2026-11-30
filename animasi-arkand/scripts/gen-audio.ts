@@ -2,7 +2,7 @@
 // Run: node scripts/gen-audio.ts
 import {writeFileSync} from 'node:fs';
 import {
-  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, CLOSE_STRIKE, ARRIVE, SHELTER, STUMBLE, SLUMP, YAWN, EYES_SHUT, PEEK, END_TITLE, WIPE,
+  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, CLOSE_STRIKE, ARRIVE, SLOWMO_START, CTA_START, SHELTER, STUMBLE, SLUMP, YAWN, EYES_SHUT, PEEK, END_TITLE, WIPE,
   charAt, gustAt, clamp,
 } from '../src/timeline.ts';
 
@@ -43,6 +43,8 @@ const add = (i: number, v: number, pan = 0) => {
     if (rnd() < 0.0025) rain += noise() * 0.25;
     const rainVol = 0.9 - sheltered * 0.25;
     if (sheltered > 0) rain = rain * (1 - sheltered * 0.5) + lp2 * sheltered * 0.25; // muffled under the roof
+    const slow = clamp((f - SLOWMO_START) / 12) * (1 - clamp((f - CTA_START) / 20) * 0.7);
+    if (slow > 0) rain = rain * (1 - slow * 0.85) + lp2 * slow * 0.35; // slow-motion: muffled, underwater feel
     // wind: brown noise through a moving resonant band
     const g = gustAt(f);
     br = (br + noise() * 0.02) * 0.998;
@@ -207,7 +209,33 @@ const heart = (f: number, amp: number) => {
   }
 };
 for (let f = PUSH1[0] - 20; f < LOCK_BREAK; f += 17) heart(f, 0.25);
-for (let f = PEEK[0]; f < PEEK[1] + 15; f += 13) heart(f, 0.35);
+for (let f = PEEK[0]; f < SLOWMO_START; f += 13) heart(f, 0.35);
+for (let f = SLOWMO_START + 6; f < CTA_START - 20; f += 42) heart(f, 0.5); // slow, heavy heartbeat
+// slow-motion whoosh: rising noise into a deep boom
+{
+  const s0 = fr(SLOWMO_START - 20);
+  let lp = 0;
+  for (let j = 0; j < SR * 2.2; j++) {
+    const t = j / SR;
+    lp += (0.02 + Math.min(1, t / 0.66) * 0.2) * (noise() - lp);
+    const env = t < 0.66 ? (t / 0.66) ** 2 : Math.exp(-(t - 0.66) * 2.5);
+    add(s0 + j, lp * env * 0.5 + (t > 0.66 ? Math.sin(2 * Math.PI * 38 * t) * Math.exp(-(t - 0.66) * 1.8) * 0.4 : 0));
+  }
+}
+// call-to-action pops + the 'like' tap
+const pop = (f: number, p0: number, amp: number) => {
+  const s0 = fr(f);
+  for (let j = 0; j < SR * 0.3; j++) {
+    const t = j / SR;
+    const fr0 = p0 * (1 + 0.6 * Math.exp(-t * 30));
+    add(s0 + j, (Math.sin(2 * Math.PI * fr0 * t) + 0.3 * Math.sin(4 * Math.PI * fr0 * t)) * Math.exp(-t * 14) * amp);
+  }
+};
+pop(CTA_START + 14, 660, 0.16);
+pop(CTA_START + 26, 784, 0.16);
+pop(CTA_START + 38, 880, 0.16);
+pop(CTA_START + 66, 1046, 0.2);
+pop(CTA_START + 69, 1568, 0.14);
 // stumble thud + splash
 {
   const s0 = fr(STUMBLE[0] + 10);

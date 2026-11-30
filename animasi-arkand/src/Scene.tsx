@@ -9,7 +9,7 @@ import {T} from './toon';
 import {
   LIGHTNING, CLOSE_STRIKE, LOCK_BREAK, PUSH1, PUSH2, SHIELD, STUMBLE, LOOK_UP, LOOK_LOCK, SLUMP, RECOIL,
   LOOK_TOWER, TURN, WIPE, SIT, YAWN, EYES_SHUT, PEEK, LOOK_PALACE, LOOK_BACK, DESPAIR, LOOK_WINDOW, STEPS, LOOK_LANTERN, EYES_OPEN,
-  bump, charAt, clamp, gustAt, easeInOut, flashAt, lerp, range, smooth,
+  bump, charAt, clamp, SLOWMO_START, gustAt, easeInOut, flashAt, lerp, range, smooth,
 } from './timeline';
 
 type V3 = [number, number, number];
@@ -152,7 +152,7 @@ export const povAt = (f: number): Pov => {
     pitch = -0.08 - 0.03;
     roll = 0.34;
     yaw = rotY - Math.PI + 0.02;
-    fov = lerp(58, 36, smooth(range(f, PEEK[0], PEEK[0] + 25)));
+    fov = lerp(58, 36, smooth(range(f, PEEK[0], PEEK[0] + 25))) - 10 * smooth(range(f, SLOWMO_START, PEEK[1]));
   }
 
   // camera shake: thunder, rattling, recoil

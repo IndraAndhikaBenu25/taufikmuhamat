@@ -4,6 +4,7 @@ import {ThreeCanvas} from '@remotion/three';
 import {Scene} from './Scene';
 import {Overlay, blurAt} from './Overlay';
 import {NARASI, hasAudio, lineFrames} from './narasi';
+import {sceneFrame, SLOWMO_START, smooth, range} from './timeline';
 
 // lower the music / storm while Arkand speaks
 const duck = (f: number) => {
@@ -19,15 +20,16 @@ const duck = (f: number) => {
 
 export const Arkand3D: React.FC<{withAudio?: boolean}> = ({withAudio = true}) => {
   const frame = useCurrentFrame();
+  const sf = sceneFrame(frame);
   const {width, height} = useVideoConfig();
   return (
     <AbsoluteFill style={{background: '#0b0d18'}}>
-      <AbsoluteFill style={{filter: `blur(${blurAt(frame).toFixed(2)}px)`}}>
+      <AbsoluteFill style={{filter: `blur(${blurAt(sf).toFixed(2)}px) saturate(${(1 - 0.45 * smooth(range(frame, SLOWMO_START, SLOWMO_START + 30))).toFixed(2)}) contrast(${(1 + 0.12 * smooth(range(frame, SLOWMO_START, SLOWMO_START + 30))).toFixed(2)})`}}>
         <ThreeCanvas width={width} height={height} flat linear={false} gl={{antialias: true}} camera={{fov: 52, position: [10, 6, 25]}}>
-          <Scene frame={frame} />
+          <Scene frame={sf} />
         </ThreeCanvas>
       </AbsoluteFill>
-      <Overlay frame={frame} />
+      <Overlay frame={frame} sf={sf} />
       {withAudio ? <Audio src={staticFile('audio.wav')} volume={(f) => duck(f)} /> : null}
       {withAudio
         ? NARASI.filter(hasAudio).map((l) => (

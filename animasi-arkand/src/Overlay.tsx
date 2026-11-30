@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {
-  KEYWORDS, DURATION, STUMBLE, SLUMP, YAWN, END_TITLE, EYES_SHUT, PEEK, PUSH1, PUSH2, SHELTER, WIPE, LIGHTNING, CLOSE_STRIKE,
+  KEYWORDS, DURATION, STUMBLE, SLUMP, YAWN, SLOWMO_START, CTA_START, END_TITLE, EYES_SHUT, PEEK, PUSH1, PUSH2, SHELTER, WIPE, LIGHTNING, CLOSE_STRIKE,
   bump, flashAt, lidAt, range, smooth,
 } from './timeline';
 import {rand} from './toon';
@@ -119,25 +119,105 @@ const Eyelids: React.FC<{c: number}> = ({c}) => {
   );
 };
 
-export const Overlay: React.FC<{frame: number}> = ({frame}) => {
-  const flash = flashAt(frame);
-  const end = smooth(range(frame, END_TITLE, END_TITLE + 20));
+const Icon: React.FC<{kind: 'like' | 'share' | 'komen'; color: string}> = ({kind, color}) => (
+  <svg width="74" height="74" viewBox="0 0 24 24" fill={color} stroke={INK} strokeWidth={1.1} strokeLinejoin="round">
+    {kind === 'like' ? (
+      <path d="M2 10h4v11H2zM8 21V10l4.5-7.5c1.3 0 2.2 1.1 1.9 2.4L13.6 9H20c1.2 0 2.1 1.1 1.9 2.3l-1.4 7.8c-.2 1.1-1.1 1.9-2.2 1.9z" />
+    ) : kind === 'share' ? (
+      <path d="M14 3l8 8-8 8v-5c-6 0-9.5 2-12 6 1-6.5 4.5-11 12-12z" />
+    ) : (
+      <path d="M4 3h16c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H9l-5 4v-4c-1.1 0-2-.9-2-2V5c0-1.1.9-2 2-2z" />
+    )}
+  </svg>
+);
+
+const CallToAction: React.FC<{frame: number}> = ({frame}) => {
+  const f = frame - CTA_START;
+  if (f < 0) return null;
+  const head = smooth(f / 12);
+  const items: {k: 'like' | 'share' | 'komen'; label: string; at: number}[] = [
+    {k: 'like', label: 'LIKE', at: 14},
+    {k: 'share', label: 'SHARE', at: 26},
+    {k: 'komen', label: 'KOMEN', at: 38},
+  ];
+  const tap = f - 66; // a finger taps LIKE
+  const liked = tap > 4;
+  const foot = smooth((f - 82) / 14);
+  return (
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, #1c1430 0%, #07050c 75%)', opacity: smooth(f / 10)}}>
+      <div style={{position: 'absolute', top: 520, left: 0, right: 0, textAlign: 'center', opacity: head, transform: `translateY(${(1 - head) * 30}px)`}}>
+        <div style={{fontFamily: "'Inter', sans-serif", fontWeight: 900, fontSize: 92, color: '#fff', WebkitTextStroke: `14px ${INK}`, paintOrder: 'stroke fill'}}>SUKA CERITANYA?</div>
+      </div>
+      <div style={{position: 'absolute', top: 760, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 46}}>
+        {items.map((it) => {
+          const t = f - it.at;
+          const pop = t < 0 ? 0 : 1 + Math.sin(Math.min(1, t / 12) * Math.PI) * 0.18 * Math.exp(-t / 20);
+          const on = it.k === 'like' && liked;
+          const press = it.k === 'like' && tap >= 0 && tap < 8 ? 0.9 : 1;
+          return (
+            <div key={it.k} style={{opacity: t < 0 ? 0 : smooth(t / 6), transform: `scale(${pop * press})`, display: 'flex', alignItems: 'center', gap: 28,
+              width: 600, height: 150, borderRadius: 80, padding: '0 50px', boxSizing: 'border-box',
+              background: on ? LIME : 'rgba(255,255,255,0.06)', border: `6px solid ${LIME}`, boxShadow: on ? `0 0 60px ${LIME}` : 'none'}}>
+              <Icon kind={it.k} color={on ? INK : LIME} />
+              <span style={{fontFamily: "'Inter', sans-serif", fontWeight: 900, fontSize: 70, color: on ? INK : '#fff', letterSpacing: 4}}>{it.label}</span>
+            </div>
+          );
+        })}
+      </div>
+      {tap > -10 && tap < 24 ? (
+        <div style={{position: 'absolute', left: 640 - (1 - smooth((tap + 10) / 10)) * 120, top: 860 + (1 - smooth((tap + 10) / 10)) * 160,
+          width: 70, height: 70, borderRadius: 40, background: 'rgba(255,255,255,0.85)', border: `6px solid ${INK}`,
+          transform: `scale(${tap >= 0 && tap < 8 ? 0.8 : 1})`, opacity: 1 - smooth((tap - 14) / 10)}} />
+      ) : null}
+      <div style={{position: 'absolute', top: 1400, left: 0, right: 0, textAlign: 'center', opacity: foot, fontFamily: mono, fontWeight: 800,
+        fontSize: 40, color: LIME, letterSpacing: 4}}>IKUTI KISAH ARKAND SELANJUTNYA!</div>
+    </AbsoluteFill>
+  );
+};
+
+const EndTitle: React.FC<{frame: number}> = ({frame}) => {
+  const f = frame - END_TITLE;
+  if (f < 0 || frame > CTA_START + 10) return null;
+  const word = 'BERSAMBUNG...';
+  const out = 1 - smooth((frame - (CTA_START - 30)) / 26);
+  const sub = smooth((f - 70) / 20);
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1300, textAlign: 'center', opacity: out, transform: `scale(${1 + Math.min(f, 200) * 0.0003})`}}>
+      <div style={{fontFamily: "'Inter', sans-serif", fontWeight: 900, fontSize: 100, color: '#fff', letterSpacing: 2,
+        WebkitTextStroke: `14px ${INK}`, paintOrder: 'stroke fill', whiteSpace: 'pre'}}>
+        {word.split('').map((ch, i) => {
+          const t = smooth((f - i * 5) / 12);
+          return (
+            <span key={i} style={{display: 'inline-block', opacity: t, transform: `translateY(${(1 - t) * 40}px)`, filter: `blur(${(1 - t) * 8}px)`}}>{ch}</span>
+          );
+        })}
+      </div>
+      <div style={{fontFamily: mono, fontSize: 38, color: LIME, marginTop: 22, letterSpacing: 6, fontWeight: 700, opacity: sub}}>APAKAH ITU... SANG PAMAN?</div>
+    </div>
+  );
+};
+
+export const Overlay: React.FC<{frame: number; sf: number}> = ({frame, sf}) => {
+  const flash = flashAt(sf);
   const fadeOut = smooth(range(frame, DURATION - 14, DURATION - 1));
   // heartbeat vignette (tense moments)
-  const tense = Math.max(bump(frame, PUSH1[0] - 20, PUSH2[1] + 30, 15), bump(frame, PEEK[0], PEEK[1] + 10, 6));
-  const beat = Math.pow(Math.max(0, Math.sin(frame * 0.36)), 8);
+  const tense = Math.max(bump(sf, PUSH1[0] - 20, PUSH2[1] + 30, 15), bump(sf, PEEK[0], PEEK[1] + 10, 6));
+  const beat = Math.pow(Math.max(0, Math.sin(frame * (frame > SLOWMO_START ? 0.12 : 0.36))), 8);
   const vig = 0.72 + tense * (0.12 + beat * 0.16);
-  const lid = lidAt(frame);
+  const lid = lidAt(sf);
   const seed = frame % 50;
+  // cinematic bars for the slow-motion
+  const bars = smooth(range(frame, SLOWMO_START, SLOWMO_START + 20)) * (1 - smooth(range(frame, CTA_START - 10, CTA_START)));
+  const black = smooth(range(frame, CTA_START - 24, CTA_START));
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
-      {frame < SHELTER + 60 ? <LensDrops frame={frame} /> : null}
+      {sf < SHELTER + 60 ? <LensDrops frame={sf} /> : null}
       {/* lightning wash */}
       <AbsoluteFill style={{background: '#e4eaff', opacity: flash * 0.3}} />
-      {/* vignette + pink glow + red pulse */}
+      {/* vignette + glow + red pulse */}
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) ${46 - tense * 6}%, rgba(5,4,14,${vig}) 100%)`}} />
       <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(120,10,30,${tense * beat * 0.35}) 100%)`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 85% 8%, rgba(255,90,170,0.14), rgba(0,0,0,0) 40%)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 85% 8%, rgba(255,150,90,0.12), rgba(0,0,0,0) 40%)'}} />
       {/* film grain */}
       <svg width="1080" height="1920" style={{position: 'absolute', inset: 0, opacity: 0.11, mixBlendMode: 'overlay'}}>
         <filter id={`g${seed}`}>
@@ -147,16 +227,13 @@ export const Overlay: React.FC<{frame: number}> = ({frame}) => {
         <rect width="1080" height="1920" filter={`url(#g${seed})`} />
       </svg>
       <Eyelids c={lid} />
-      <EpisodeCard frame={frame} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 230 * bars, background: '#000'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 230 * bars, background: '#000'}} />
+      {frame < END_TITLE ? <EpisodeCard frame={frame} /> : null}
       {frame < END_TITLE ? <Caption frame={frame} /> : null}
-      {end > 0 ? (
-        <div style={{position: 'absolute', left: 0, right: 0, top: 820, textAlign: 'center', opacity: end,
-          transform: `translateY(${(1 - end) * 30}px)`}}>
-          <div style={{fontFamily: "'Inter', sans-serif", fontWeight: 900, fontSize: 122, color: '#fff', letterSpacing: 4,
-            WebkitTextStroke: `16px ${INK}`, paintOrder: 'stroke fill'}}>BERSAMBUNG...</div>
-          <div style={{fontFamily: mono, fontSize: 36, color: LIME, marginTop: 18, letterSpacing: 6, fontWeight: 700}}>SIAPA SOSOK DI GERBANG ITU?</div>
-        </div>
-      ) : null}
+      <EndTitle frame={frame} />
+      <AbsoluteFill style={{background: '#000', opacity: black * (1 - smooth(range(frame, CTA_START, CTA_START + 6)))}} />
+      <CallToAction frame={frame} />
       <AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
     </AbsoluteFill>
   );

@@ -1,8 +1,8 @@
 // Shared timeline: used by the Remotion scene AND by scripts/gen-audio.ts
-// Version 3: first-person POV, narrated, 81 s.
+// Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 2440; // 81 s
+export const DURATION = 2660; // 88.7 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -48,8 +48,13 @@ export const SIT: [number, number] = [1650, 1690];
 export const LOOK_LANTERN: [number, number] = [1885, 1965];
 export const YAWN: [number, number] = [1985, 2030];
 export const EYES_SHUT = 2190;
-export const PEEK: [number, number] = [2252, 2305]; // eyes snap open: someone at the gate
-export const END_TITLE = 2330;
+export const PEEK: [number, number] = [2252, 2330]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
+export const END_TITLE = 2296; // BERSAMBUNG over the slow-motion shot
+export const SLOWMO_START = 2276;
+export const SLOWMO_RATE = 0.2;
+export const CTA_START = 2512; // like / share / komen
+/** real frame -> frame of the 3D scene (slows down for the cliffhanger) */
+export const sceneFrame = (f: number) => (f < SLOWMO_START ? f : SLOWMO_START + (f - SLOWMO_START) * SLOWMO_RATE);
 
 // ---------- lightning ----------
 export const LIGHTNING = [165, 540, 1186, 1600, 2254];
@@ -199,7 +204,8 @@ export const lidAt = (f: number) => {
 
 export const KEYWORDS = [
   'ARKAND', 'BADAI', 'MENGUSIRKU', 'KOSONG', 'BERANI', 'BUKA', 'HABIS', 'TERBUKA', 'MASUK', 'DIAWASI',
-  'AMAN', 'LENTERA', 'BERAT', 'TIDUR', 'ITU', 'SIAPA', 'PULANG', 'MENJATUHKANKU',
+  'AMAN', 'LENTERA', 'BERAT', 'TIDUR', 'ITU', 'SIAPA', 'MENJATUHKANKU', 'MELARIKAN', 'MENGIKUTIKU',
+  'AYAH', 'PAMAN', 'PAMANMU', 'SAMPAI', 'MANSION', 'TERKUNCI',
 ];
 
 // wind strength 0..~1.5
