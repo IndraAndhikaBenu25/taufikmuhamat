@@ -53,4 +53,6 @@ Taruh semua file di folder Google Drive **"Terdampar Revisi — Bahan audio"** (
 | 21 | `TRD-K11_arkand.wav` | Arkand | Sangat lega dan senang | Aldi! Kamu selamat! | 1,5 dtk |
 | 22 | `TRD-K12_arkand.wav` | Arkand | Pelan, curiga | Tunggu... batu itu... | 1,5 dtk |
 | 23 | `TRD-K13_arkand.wav` | Arkand | Kaget, berteriak tertahan | Barusan berkedip?! | 1,2 dtk |
-| 24 | `TRD-N06_narator.wav` | Narator (Fin) | Gaya penutup serial, dalam | Bersambung. | 1,5 dtk |
+| 24 | `TRD-K14_arkand.wav` | Arkand | Teriak kaget saat jatuh, panjang, ketakutan | Aaaaah! | 2 dtk |
+| 25 | `TRD-N06_narator.wav` | Narator (Fin) | Gaya penutup serial, dalam | Bersambung. | 1,5 dtk |
+| 26 | `TRD-N07_narator.wav` | Narator (Fin) | Ramah tapi tetap misterius, ajakan di akhir video | Penasaran kelanjutannya? Like, share, dan follow... untuk episode selanjutnya. | 4,3 dtk |

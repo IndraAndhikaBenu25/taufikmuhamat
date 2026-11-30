@@ -1,30 +1,246 @@
 {
-  "fps": 30,
-  "acts": { "ship": 0, "pilot": 780, "trans": 1420, "land": 1630, "end": 2470 },
-  "lines": [
-    { "id": "N01", "file": "TRD-N01_narator.wav", "who": "narator", "from": 8, "to": 165, "text": "Tahun 2187. Kapal induk Nusantara-7 sedang dalam perjalanan pulang ke Bumi.", "hi": "2187." },
-    { "id": "N02", "file": "TRD-N02_narator.wav", "who": "narator", "from": 170, "to": 238, "text": "Tapi malam itu... mereka tidak sendirian.", "hi": "SENDIRIAN." },
-    { "id": "A01", "file": "TRD-A01_aldi.wav", "who": "aldi", "from": 255, "to": 332, "text": "Arkand! Ke hangar, sekarang!", "hi": "HANGAR," },
-    { "id": "K01", "file": "TRD-K01_arkand.wav", "who": "arkand", "from": 340, "to": 418, "text": "Lambung kapal jebol! Cepat, Aldi!", "hi": "JEBOL!" },
-    { "id": "A02", "file": "TRD-A02_aldi.wav", "who": "aldi", "from": 440, "to": 532, "text": "Lewat sini! Pintunya mau tertutup!", "hi": "TERTUTUP!" },
-    { "id": "K02", "file": "TRD-K02_arkand.wav", "who": "arkand", "from": 580, "to": 657, "text": "Itu kapal kecilnya! Masuk!", "hi": "MASUK!" },
-    { "id": "K03", "file": "TRD-K03_arkand.wav", "who": "arkand", "from": 785, "to": 862, "text": "Pegangan, Aldi... kita meluncur!", "hi": "MELUNCUR!" },
-    { "id": "A03", "file": "TRD-A03_aldi.wav", "who": "aldi", "from": 910, "to": 972, "text": "Awas, puing di depan!", "hi": "PUING" },
-    { "id": "K04", "file": "TRD-K04_arkand.wav", "who": "arkand", "from": 1032, "to": 1080, "text": "Kita kena! Mesin kiri mati!", "hi": "MATI!" },
-    { "id": "N03", "file": "TRD-N03_narator.wav", "who": "narator", "from": 1085, "to": 1262, "text": "Dengan satu mesin yang terbakar, Arkand dan Aldi menembus atmosfer sebuah planet... yang belum pernah tercatat di peta mana pun.", "hi": "PLANET..." },
-    { "id": "A04", "file": "TRD-A04_aldi.wav", "who": "aldi", "from": 1268, "to": 1332, "text": "Kita akan jatuh, Arkand!", "hi": "JATUH," },
-    { "id": "K05", "file": "TRD-K05_arkand.wav", "who": "arkand", "from": 1335, "to": 1404, "text": "Tarik ke atas... TARIK!", "hi": "TARIK!" },
-    { "id": "N04", "file": "TRD-N04_narator.wav", "who": "narator", "from": 1450, "to": 1625, "text": "Dan begitulah... dua penjelajah itu terdampar. Di sebuah planet... antah berantah.", "hi": "ANTAH BERANTAH." },
-    { "id": "K06", "file": "TRD-K06_arkand.wav", "who": "arkand", "from": 1655, "to": 1732, "text": "Di mana... ini?", "hi": "INI?" },
-    { "id": "K07", "file": "TRD-K07_arkand.wav", "who": "arkand", "from": 1760, "to": 1852, "text": "Kapsul kita... hancur total.", "hi": "HANCUR" },
-    { "id": "K08", "file": "TRD-K08_arkand.wav", "who": "arkand", "from": 1875, "to": 1985, "text": "Radio darurat masih nyala... Sinyal SOS terkirim!", "hi": "SOS TERKIRIM!" },
-    { "id": "N05", "file": "TRD-N05_narator.wav", "who": "narator", "from": 1995, "to": 2116, "text": "Planet ini mirip Bumi. Tapi langitnya... punya dua matahari.", "hi": "DUA MATAHARI." },
-    { "id": "K09", "file": "TRD-K09_arkand.wav", "who": "arkand", "from": 2120, "to": 2166, "text": "Ini... bukan Bumi.", "hi": "BUKAN BUMI." },
-    { "id": "K10", "file": "TRD-K10_arkand.wav", "who": "arkand", "from": 2175, "to": 2226, "text": "Ssst... ada yang bergerak.", "hi": "BERGERAK." },
-    { "id": "A05", "file": "TRD-A05_aldi.wav", "who": "aldi", "from": 2235, "to": 2270, "text": "Arkand! Ini aku!", "hi": "AKU!" },
-    { "id": "K11", "file": "TRD-K11_arkand.wav", "who": "arkand", "from": 2272, "to": 2316, "text": "Aldi! Kamu selamat!", "hi": "SELAMAT!" },
-    { "id": "K12", "file": "TRD-K12_arkand.wav", "who": "arkand", "from": 2325, "to": 2372, "text": "Tunggu... batu itu...", "hi": "BATU" },
-    { "id": "K13", "file": "TRD-K13_arkand.wav", "who": "arkand", "from": 2378, "to": 2416, "text": "Barusan berkedip?!", "hi": "BERKEDIP?!" },
-    { "id": "N06", "file": "TRD-N06_narator.wav", "who": "narator", "from": 2425, "to": 2468, "text": "Bersambung.", "hi": "" }
-  ]
+ "fps": 30,
+ "acts": {
+  "ship": 0,
+  "pilot": 780,
+  "trans": 1420,
+  "land": 1630,
+  "end": 2740
+ },
+ "lines": [
+  {
+   "id": "N01",
+   "file": "TRD-N01_narator.wav",
+   "who": "narator",
+   "from": 8,
+   "to": 165,
+   "text": "Tahun 2187. Kapal induk Nusantara-7 sedang dalam perjalanan pulang ke Bumi.",
+   "hi": "2187."
+  },
+  {
+   "id": "N02",
+   "file": "TRD-N02_narator.wav",
+   "who": "narator",
+   "from": 170,
+   "to": 238,
+   "text": "Tapi malam itu... mereka tidak sendirian.",
+   "hi": "SENDIRIAN."
+  },
+  {
+   "id": "A01",
+   "file": "TRD-A01_aldi.wav",
+   "who": "aldi",
+   "from": 255,
+   "to": 332,
+   "text": "Arkand! Ke hangar, sekarang!",
+   "hi": "HANGAR,"
+  },
+  {
+   "id": "K01",
+   "file": "TRD-K01_arkand.wav",
+   "who": "arkand",
+   "from": 340,
+   "to": 418,
+   "text": "Lambung kapal jebol! Cepat, Aldi!",
+   "hi": "JEBOL!"
+  },
+  {
+   "id": "A02",
+   "file": "TRD-A02_aldi.wav",
+   "who": "aldi",
+   "from": 440,
+   "to": 532,
+   "text": "Lewat sini! Pintunya mau tertutup!",
+   "hi": "TERTUTUP!"
+  },
+  {
+   "id": "K02",
+   "file": "TRD-K02_arkand.wav",
+   "who": "arkand",
+   "from": 580,
+   "to": 657,
+   "text": "Itu kapal kecilnya! Masuk!",
+   "hi": "MASUK!"
+  },
+  {
+   "id": "K03",
+   "file": "TRD-K03_arkand.wav",
+   "who": "arkand",
+   "from": 785,
+   "to": 862,
+   "text": "Pegangan, Aldi... kita meluncur!",
+   "hi": "MELUNCUR!"
+  },
+  {
+   "id": "A03",
+   "file": "TRD-A03_aldi.wav",
+   "who": "aldi",
+   "from": 910,
+   "to": 972,
+   "text": "Awas, puing di depan!",
+   "hi": "PUING"
+  },
+  {
+   "id": "K04",
+   "file": "TRD-K04_arkand.wav",
+   "who": "arkand",
+   "from": 1032,
+   "to": 1080,
+   "text": "Kita kena! Mesin kiri mati!",
+   "hi": "MATI!"
+  },
+  {
+   "id": "N03",
+   "file": "TRD-N03_narator.wav",
+   "who": "narator",
+   "from": 1085,
+   "to": 1262,
+   "text": "Dengan satu mesin yang terbakar, Arkand dan Aldi menembus atmosfer sebuah planet... yang belum pernah tercatat di peta mana pun.",
+   "hi": "PLANET..."
+  },
+  {
+   "id": "A04",
+   "file": "TRD-A04_aldi.wav",
+   "who": "aldi",
+   "from": 1268,
+   "to": 1332,
+   "text": "Kita akan jatuh, Arkand!",
+   "hi": "JATUH,"
+  },
+  {
+   "id": "K05",
+   "file": "TRD-K05_arkand.wav",
+   "who": "arkand",
+   "from": 1335,
+   "to": 1404,
+   "text": "Tarik ke atas... TARIK!",
+   "hi": "TARIK!"
+  },
+  {
+   "id": "N04",
+   "file": "TRD-N04_narator.wav",
+   "who": "narator",
+   "from": 1450,
+   "to": 1625,
+   "text": "Dan begitulah... dua penjelajah itu terdampar. Di sebuah planet... antah berantah.",
+   "hi": "ANTAH BERANTAH."
+  },
+  {
+   "id": "K06",
+   "file": "TRD-K06_arkand.wav",
+   "who": "arkand",
+   "from": 1655,
+   "to": 1732,
+   "text": "Di mana... ini?",
+   "hi": "INI?"
+  },
+  {
+   "id": "K07",
+   "file": "TRD-K07_arkand.wav",
+   "who": "arkand",
+   "from": 1760,
+   "to": 1852,
+   "text": "Kapsul kita... hancur total.",
+   "hi": "HANCUR"
+  },
+  {
+   "id": "K08",
+   "file": "TRD-K08_arkand.wav",
+   "who": "arkand",
+   "from": 1875,
+   "to": 1985,
+   "text": "Radio darurat masih nyala... Sinyal SOS terkirim!",
+   "hi": "SOS TERKIRIM!"
+  },
+  {
+   "id": "N05",
+   "file": "TRD-N05_narator.wav",
+   "who": "narator",
+   "from": 1995,
+   "to": 2116,
+   "text": "Planet ini mirip Bumi. Tapi langitnya... punya dua matahari.",
+   "hi": "DUA MATAHARI."
+  },
+  {
+   "id": "K09",
+   "file": "TRD-K09_arkand.wav",
+   "who": "arkand",
+   "from": 2120,
+   "to": 2166,
+   "text": "Ini... bukan Bumi.",
+   "hi": "BUKAN BUMI."
+  },
+  {
+   "id": "K10",
+   "file": "TRD-K10_arkand.wav",
+   "who": "arkand",
+   "from": 2175,
+   "to": 2226,
+   "text": "Ssst... ada yang bergerak.",
+   "hi": "BERGERAK."
+  },
+  {
+   "id": "A05",
+   "file": "TRD-A05_aldi.wav",
+   "who": "aldi",
+   "from": 2235,
+   "to": 2270,
+   "text": "Arkand! Ini aku!",
+   "hi": "AKU!"
+  },
+  {
+   "id": "K11",
+   "file": "TRD-K11_arkand.wav",
+   "who": "arkand",
+   "from": 2272,
+   "to": 2316,
+   "text": "Aldi! Kamu selamat!",
+   "hi": "SELAMAT!"
+  },
+  {
+   "id": "K12",
+   "file": "TRD-K12_arkand.wav",
+   "who": "arkand",
+   "from": 2325,
+   "to": 2372,
+   "text": "Tunggu... batu itu...",
+   "hi": "BATU"
+  },
+  {
+   "id": "K13",
+   "file": "TRD-K13_arkand.wav",
+   "who": "arkand",
+   "from": 2378,
+   "to": 2416,
+   "text": "Barusan berkedip?!",
+   "hi": "BERKEDIP?!"
+  },
+  {
+   "id": "K14",
+   "file": "TRD-K14_arkand.wav",
+   "who": "arkand",
+   "from": 2432,
+   "to": 2500,
+   "text": "Aaaaah—!",
+   "hi": "AAAAAH—!"
+  },
+  {
+   "id": "N06",
+   "file": "TRD-N06_narator.wav",
+   "who": "narator",
+   "from": 2545,
+   "to": 2592,
+   "text": "Bersambung.",
+   "hi": ""
+  },
+  {
+   "id": "N07",
+   "file": "TRD-N07_narator.wav",
+   "who": "narator",
+   "from": 2600,
+   "to": 2730,
+   "text": "Penasaran kelanjutannya? Like, share, dan follow... untuk episode selanjutnya.",
+   "hi": ""
+  }
+ ]
 }

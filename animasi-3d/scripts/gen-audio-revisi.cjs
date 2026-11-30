@@ -124,12 +124,26 @@ for (const fr of [550, 572, 592]) drums.addMono(I.heartbeat(), l(fr), 0.5);
 sfx.addMono(I.pop(1.3), l(600), 0.5);
 amb.addMono(I.noiseSweep(g(745 - 690), 38, 80, { q: 0.5, pink: true }), l(690), 0.6); // the boulder rumbles
 impact(l(745), 1.2, 0.4); braam(l(745), 'A1', 2.2);
-for (const x of [m('A1'), m('A#1')]) { const s = I.brassNote(x + 12, 1.4, { stab: true, bright: 0.8 }); sfx.addStereo(s.L, s.R, l(790), 0.3); verb.addStereo(s.L, s.R, l(790), 0.2); }
+// it turns to look at Arkand: a deep grinding slide
+sfx.addMono(tone(0.9, (s, u) => Math.tanh(4 * Math.sin(2 * Math.PI * (55 - 20 * u) * s) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 23 * s))) * Math.sin(Math.PI * u) * 0.6), l(768), 0.7);
+sfx.addMono(I.noiseSweep(0.9, 300, 120, { q: 0.7, pink: true }), l(768), 0.35);
+// the fall in slow motion: a long low whoosh, slowed heartbeat, a muffled hit on the ground
+sfx.addMono(I.noiseSweep(2.6, 1800, 90, { q: 0.6, pink: true, shape: (x) => Math.sin(Math.PI * Math.min(1, x * 1.2)) }), l(800), 0.55);
+sfx.addMono(tone(3.0, (s, u) => Math.sin(2 * Math.PI * (70 - 35 * u) * s) * (1 - u) * 0.5), l(800), 0.6); // pitched-down "slow-mo" drop
+for (let k = 0; k < 9; k++) drums.addMono(I.heartbeat(), l(808) + k * 1.45, 0.55);
+sfx.addMono(I.thud(38, 0.4), l(862), 0.8); sfx.addMono(I.subBoom(2.2), l(862), 0.45);
+tinnitus(l(864), 4.5);
+// "BERSAMBUNG": a reverse swell into a huge hit, then a dark pad under the call to action
+sfx.addMono(I.noiseSweep(1.4, 200, 9000, { q: 0.9, pink: true, shape: (x) => x * x * x }), l(905) - 1.35, 0.4);
+braam(l(905), 'D2', 3.4);
+for (const x of [m('D2'), m('D#2')]) { const s2 = I.brassNote(x + 12, 1.6, { stab: true, bright: 0.8 }); sfx.addStereo(s2.L, s2.R, l(905), 0.3); verb.addStereo(s2.L, s2.R, l(905), 0.2); }
+for (const [n, at] of [['D3', 0], ['A3', 0], ['F3', 0.1], ['C4', 2.4], ['A#3', 2.4]]) { const s2 = I.strings(m(n), 4.5, { attack: 1.0, release: 1.5 }); music.addStereo(s2.L, s2.R, l(920) + at, 0.07); }
+[60, 85, 110].forEach((t, i) => { sfx.addMono(I.pop(1.4 + i * 0.25), l(905 + t), 0.45); sfx.addMono(I.ting(m(['A5', 'C#6', 'E6'][i])), l(905 + t) + 0.05, 0.25); });
 // silences that make the hits land
 MIX.gate(music, p(625), g(T0) + 0.3);
 MIX.gate(drums, p(625), DURATION);
 MIX.gate(amb, p(625) + 0.08, g(T0) + 0.2);
-MIX.gate(music, l(690), l(790));
+MIX.gate(music, l(690), l(915));
 
 // ---------- voices ----------
 const voDir = path.join(__dirname, '..', 'public', 'vo');

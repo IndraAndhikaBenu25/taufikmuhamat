@@ -10,8 +10,10 @@ import { Astronaut } from "./people";
 import { Env, SkyDome, voTalk } from "./common";
 import { Glow } from "../v2/fx";
 
-export const LAND_LEN = 840; // 28 s
-export const S = { wake: 0, sit: 110, pan: 170, radio: 230, sky: 360, rustle: 540, pop: 600, rock: 690, eyes: 745, end: 790 } as const;
+export const LAND_LEN = 1110; // 37 s
+export const S = { wake: 0, sit: 110, pan: 170, radio: 230, sky: 360, rustle: 540, pop: 600, rock: 690, eyes: 745, look: 768, fall: 800, end: 905 } as const;
+// slow motion from the fall on: animations run at 22% speed
+export const warp = (f: number) => (f < S.fall ? f : S.fall + (f - S.fall) * 0.22);
 export const SOS_AT = 305;
 
 
@@ -37,6 +39,10 @@ const Field: React.FC<{ f: number }> = ({ f }) => {
       if (Math.hypot(x, z) < 1.7) continue; // our little clearing
       if (Math.hypot(x - POD.x, z - POD.z) < 2.6) continue; // the crash crater
       if (Math.hypot(x - BOULDER.x, z - BOULDER.z) < 2.2) continue;
+      { // keep a low gap in the wheat between us and the rock, so we can see it from the ground
+        const L = Math.hypot(BOULDER.x, BOULDER.z), u = (x * BOULDER.x + z * BOULDER.z) / (L * L);
+        if (u > 0 && u < 1 && Math.hypot(x - u * BOULDER.x, z - u * BOULDER.z) < 0.9) continue;
+      }
       pts.push({ x, z, h: 0.7 + hash(i * 5) * 0.6, c: hash(i * 7) });
     }
     return pts;
@@ -47,12 +53,12 @@ const Field: React.FC<{ f: number }> = ({ f }) => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85 });
     const im = new THREE.InstancedMesh(g, m, data.length);
     const col = new THREE.Color();
-    data.forEach((p, i) => im.setColorAt(i, col.set(p.c < 0.7 ? "#E2C15A" : p.c < 0.9 ? "#C9A646" : "#9DB860")));
+    data.forEach((p, i) => im.setColorAt(i, col.set(p.c < 0.5 ? "#E8C84A" : p.c < 0.85 ? "#D9AE2E" : "#F2DC70")));
     return im;
   }, [data]);
   const heads = useMemo(() => {
     const g = new THREE.CapsuleGeometry(0.06, 0.16, 3, 6);
-    const m = new THREE.MeshStandardMaterial({ color: "#F0D47A", roughness: 0.8 });
+    const m = new THREE.MeshStandardMaterial({ color: "#F5DC6A", roughness: 0.75 });
     return new THREE.InstancedMesh(g, m, data.length);
   }, [data]);
   const o = new THREE.Object3D();
@@ -126,10 +132,13 @@ const Pod: React.FC<{ f: number }> = ({ f }) => (
   </group>
 );
 
-const BoulderCreature: React.FC<{ f: number }> = ({ f }) => {
+const BoulderCreature: React.FC<{ f: number; real: number }> = ({ f, real }) => {
   const open = interpolate(f, [S.eyes, S.eyes + 4, S.eyes + 14, S.eyes + 17, S.eyes + 22], [0, 1, 1, 0.05, 1], clamp);
+  const turn = interpolate(real, [S.look, S.look + 18], [0, -0.62], { ...clamp, easing: Easing.bezier(0.6, 0, 0.2, 1) });
+  const down = interpolate(real, [S.fall + 20, S.fall + 80], [0, 1], clamp);
+  const lean = interpolate(real, [S.look, S.fall + 90], [0, 0.18], clamp);
   return (
-    <group position={BOULDER}>
+    <group position={BOULDER} rotation={[lean, turn, 0]}>
       <Toon color="#8A8780" position={[0, 1.4, 0]} scale={[2.1, 1.6, 1.7]} rotation={[0, 0.3, 0]} ow={0.03}>
         <dodecahedronGeometry args={[1, 1]} />
       </Toon>
@@ -142,7 +151,7 @@ const BoulderCreature: React.FC<{ f: number }> = ({ f }) => {
             <sphereGeometry args={[1, 20, 14]} />
             <meshBasicMaterial color="#F7F3E6" />
           </mesh>
-          <mesh position={[0, 0, 0.1]} scale={[0.19, 0.23 * open + 0.001, 0.1]}>
+          <mesh position={[0, -0.12 * down * open, 0.1]} scale={[0.19, 0.23 * open + 0.001, 0.1]}>
             <sphereGeometry args={[1, 16, 12]} />
             <meshBasicMaterial color="#1E1B22" />
           </mesh>
@@ -189,7 +198,8 @@ const useRadioScreen = (f: number) => {
 };
 
 const World: React.FC = () => {
-  const f = useCurrentFrame();
+  const f0 = useCurrentFrame();
+  const f = warp(f0);
   const { camera } = useThree();
   const screen = useRadioScreen(f);
 
@@ -222,8 +232,15 @@ const World: React.FC = () => {
   // a slow push toward the boulder at the end
   if (f > S.rock) eye.z -= k(f, [S.rock, S.end], [0, 0.9]);
   if (f >= S.eyes && f < S.eyes + 10) eye.x += Math.sin(f * 2.5) * 0.02;
+  // Arkand stumbles back and falls (slow motion): down to the ground, looking up at the rock
+  const fallK = interpolate(f0, [S.fall, S.fall + 80], [0, 1], { ...clamp, easing: Easing.bezier(0.3, 0, 0.15, 1) });
+  const bump = f0 > S.fall + 62 && f0 < S.fall + 80 ? Math.sin((f0 - S.fall - 62) * 0.9) * 0.04 * (1 - (f0 - S.fall - 62) / 18) : 0;
+  eye.y = eye.y * (1 - fallK) + 0.42 * fallK + bump;
+  eye.z += 0.6 * fallK;
+  eye.x -= 0.25 * fallK;
+  look.y += 1.1 * fallK;
   camera.position.copy(eye);
-  camera.up.set(0, 1, 0);
+  camera.up.set(Math.sin(-0.2 * fallK), Math.cos(0.2 * fallK), 0);
   camera.lookAt(look);
   camera.updateMatrixWorld();
 
@@ -231,13 +248,13 @@ const World: React.FC = () => {
   const radioIn = k(f, [S.radio - 6, S.radio + 10, S.sky - 4, S.sky + 8], [0, 1, 1, 0]);
   const rp = V(0, -0.02 - (1 - radioIn) * 0.45, -0.9);
   const press = f >= SOS_AT - 6 && f < SOS_AT ? 1 : 0;
-  const talk = voTalk(f + 1630, "aldi");
+  const talk = voTalk(f0 + 1630, "aldi");
   const tx = (v: THREE.Vector3) => v.toArray() as [number, number, number];
 
   return (
     <>
-      <SkyDome elevation={38} azimuth={110} rayleigh={2.2} turbidity={3.5} />
-      <fog attach="fog" args={["#E9DCC2", 22, 70]} />
+      <SkyDome elevation={38} azimuth={110} rayleigh={1.4} turbidity={7} />
+      <fog attach="fog" args={["#E8D29A", 22, 70]} />
       <hemisphereLight args={["#DDEBFF", "#6A5A3A", 0.7]} />
       <directionalLight position={[-9, 12, 5]} intensity={4.2} color="#FFF1D8" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={14} shadow-camera-bottom={-14} shadow-bias={-0.0004} />
       {/* two suns and a faint ringed planet: not Earth */}
@@ -265,25 +282,24 @@ const World: React.FC = () => {
       ))}
       {/* distant mountains */}
       {Array.from({ length: 7 }).map((_, i) => (
-        <Toon key={i} color={i % 2 ? "#8FA3B8" : "#7F94AA"} position={[-36 + i * 12, 0, -48 - hash(i) * 8]} scale={[7 + hash(i) * 4, 9 + hash(i + 1) * 7, 6]} ow={0.015}>
+        <Toon key={i} color={i % 2 ? "#C9A24A" : "#B5893A"} position={[-36 + i * 12, 0, -48 - hash(i) * 8]} scale={[7 + hash(i) * 4, 9 + hash(i + 1) * 7, 6]} ow={0.015}>
           <coneGeometry args={[1, 1, 7]} />
         </Toon>
       ))}
       {/* ground */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[200, 200]} />
-        <meshStandardMaterial color="#9C8450" roughness={1} />
+        <meshStandardMaterial color="#C9A43A" roughness={1} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
         <circleGeometry args={[1.8, 24]} />
-        <meshStandardMaterial color="#7E6942" roughness={1} />
+        <meshStandardMaterial color="#A8852E" roughness={1} />
       </mesh>
       <Field f={f} />
       {/* rocks scattered through the field */}
       <Rock p={[-1.6, 0.35, -2.2]} s={[0.6, 0.45, 0.5]} />
-      <Rock p={[2.4, 0.5, -1.4]} s={[0.8, 0.6, 0.7]} r={0.8} />
+      <Rock p={[3.4, 0.5, -0.6]} s={[0.8, 0.6, 0.7]} r={0.8} />
       <Rock p={[-6.2, 0.7, -3.4]} s={[1.1, 0.9, 1]} r={0.3} color="#9A968E" />
-      <Rock p={[0.6, 0.25, -1.6]} s={[0.35, 0.28, 0.3]} />
       <Rock p={[-6.5, 1.2, -11]} s={[2, 1.6, 1.8]} r={1.2} />
       <Rock p={[7.5, 1.0, -12]} s={[1.6, 1.3, 1.5]} r={0.4} color="#9A968E" />
       <Rock p={[3.2, 0.4, -4.3]} s={[0.55, 0.45, 0.5]} r={2} />
@@ -300,7 +316,7 @@ const World: React.FC = () => {
         );
       })}
       <Pod f={f} />
-      <BoulderCreature f={f} />
+      <BoulderCreature f={f} real={f0} />
       {f >= S.pop ? (
         <group position={[BIMA.x, interpolate(f, [S.pop, S.pop + 10], [-2.6, -0.05], { ...clamp, easing: Easing.out(Easing.back(1.6)) }), BIMA.z]} rotation={[0, -0.2, 0]}>
           <Astronaut who="aldi" f={f} talk={talk} wave={f < S.rock ? 1 : 0} />
@@ -338,7 +354,7 @@ const World: React.FC = () => {
 // ---------- overlays ----------
 const RescueTimer: React.FC = () => {
   const f = useCurrentFrame();
-  const inK = interpolate(f, [S.sit, S.sit + 12], [0, 1], { ...clamp, easing: ease });
+  const inK = interpolate(f, [S.sit, S.sit + 12], [0, 1], { ...clamp, easing: ease }) * interpolate(f, [S.fall, S.fall + 10], [1, 0], clamp);
   const sent = f >= SOS_AT;
   const left = 48 * 3600 - 1 - Math.floor(Math.max(0, f - SOS_AT) / 30);
   const t = sent ? `${String(Math.floor(left / 3600)).padStart(2, "0")}:${String(Math.floor((left % 3600) / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "--:--:--";
@@ -368,17 +384,57 @@ const Eyelids: React.FC = () => {
   );
 };
 
+// the long, slow-motion ending: "BERSAMBUNG..." and a like / share / follow call to action
+const Icon: React.FC<{ kind: "like" | "share" | "follow"; on: boolean }> = ({ kind, on }) => {
+  const c = on ? "#FFFFFF" : "#17151A";
+  if (kind === "like") return <svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3.1 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.8 0 6 3.9 4.5 7.3C19.5 16.4 12 21 12 21z" fill={c} /></svg>;
+  if (kind === "share") return <svg width="64" height="64" viewBox="0 0 24 24"><path d="M2 11.5 22 3l-7.5 18-3.2-7.3L2 11.5z" fill={c} /></svg>;
+  return <svg width="64" height="64" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4.2" fill={c} /><path d="M1.5 21c0-4.4 3.4-7.5 7.5-7.5s7.5 3.1 7.5 7.5z" fill={c} /><path d="M19 7v8M15 11h8" stroke={c} strokeWidth="2.6" strokeLinecap="round" /></svg>;
+};
+
 const EndCard: React.FC = () => {
   const f = useCurrentFrame();
-  if (f < S.end) return null;
-  const a = interpolate(f, [S.end, S.end + 10], [0, 1], { ...clamp, easing: ease });
+  if (f < S.fall) return null;
+  // the shock: a white flash as he falls, then a heavy slow-motion vignette
+  const flash = interpolate(f, [S.fall, S.fall + 2, S.fall + 12], [0, 0.85, 0], clamp);
+  const vig = interpolate(f, [S.fall, S.fall + 60], [0, 0.75], clamp);
+  const t = f - S.end;
+  const a = interpolate(t, [0, 30], [0, 1], { ...clamp, easing: ease });
+  const beat = t > 0 ? 1 + 0.035 * Math.max(0, Math.sin(t * 0.21)) ** 8 : 1;
+  const items: { kind: "like" | "share" | "follow"; label: string; at: number; color: string }[] = [
+    { kind: "like", label: "LIKE", at: 60, color: "#FF3B5C" },
+    { kind: "share", label: "SHARE", at: 85, color: "#3FA7E0" },
+    { kind: "follow", label: "FOLLOW", at: 110, color: "#7BD66F" },
+  ];
   return (
-    <AbsoluteFill style={{ background: `rgba(8,6,6,${0.55 * a})`, alignItems: "center", justifyContent: "center" }}>
-      <div style={{ opacity: a, scale: String(0.9 + 0.1 * a), textAlign: "center", fontFamily: "Oswald, sans-serif", fontWeight: 700 }}>
-        <div style={{ fontSize: 132, color: "#FFD84A", WebkitTextStroke: "16px #17151A", paintOrder: "stroke fill", letterSpacing: 2 }}>BERSAMBUNG...</div>
-        <div style={{ fontSize: 46, color: "#FFFFFF", letterSpacing: 6, marginTop: 10 }}>TERDAMPAR · EPISODE 1</div>
-      </div>
-    </AbsoluteFill>
+    <>
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 30%, rgba(10,0,0,${vig}) 100%)` }} />
+      <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: flash }} />
+      {t >= 0 ? (
+        <AbsoluteFill style={{ background: `rgba(6,4,4,${0.45 * a})`, alignItems: "center", paddingTop: 470 }}>
+          <div style={{ opacity: a, scale: String((0.94 + 0.06 * a) * beat), textAlign: "center", fontFamily: "Oswald, sans-serif", fontWeight: 700 }}>
+            <div style={{ fontSize: 150, color: "#FFD84A", WebkitTextStroke: "18px #17151A", paintOrder: "stroke fill", letterSpacing: 2 + (1 - a) * 40 }}>BERSAMBUNG...</div>
+            <div style={{ fontSize: 46, color: "#FFFFFF", letterSpacing: 8, marginTop: 6 }}>TERDAMPAR · EPISODE 1</div>
+          </div>
+          <div style={{ display: "flex", gap: 26, marginTop: 110 }}>
+            {items.map((it) => {
+              const show = interpolate(t, [it.at - 20, it.at - 8], [0, 1], { ...clamp, easing: Easing.out(Easing.back(2)) });
+              const tap = interpolate(t, [it.at, it.at + 4, it.at + 10], [1, 0.82, 1], clamp);
+              const on = t >= it.at + 2;
+              return (
+                <div key={it.kind} style={{ opacity: show, scale: String(show * tap), display: "flex", flexDirection: "column", alignItems: "center", gap: 10, background: on ? it.color : "#FFFFFF", border: "6px solid #17151A", borderRadius: 28, padding: "22px 26px 16px", boxShadow: on ? `0 0 40px ${it.color}` : "0 8px 0 #17151A" }}>
+                  <Icon kind={it.kind} on={on} />
+                  <div style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: 40, letterSpacing: 4, color: on ? "#FFFFFF" : "#17151A" }}>{it.label}</div>
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: 44, opacity: interpolate(t, [125, 145], [0, 1], clamp), fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: 48, letterSpacing: 3, color: "#FFFFFF", textShadow: "0 3px 12px #000" }}>
+            IKUTI UNTUK EPISODE 2!
+          </div>
+        </AbsoluteFill>
+      ) : null}
+    </>
   );
 };
 
@@ -389,7 +445,7 @@ export const Act3: React.FC = () => {
   const fadeOut = interpolate(f, [LAND_LEN - 10, LAND_LEN], [0, 1], clamp);
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <AbsoluteFill style={{ filter: blur > 0.1 ? `blur(${blur}px)` : undefined }}>
+      <AbsoluteFill style={{ filter: [blur > 0.1 ? `blur(${blur}px)` : '', f >= S.fall ? `saturate(${interpolate(f, [S.fall, S.fall + 40], [1, 0.55], clamp)}) contrast(1.12)` : ''].join(' ').trim() || undefined }}>
         <ThreeCanvas width={width} height={height} shadows gl={{ antialias: true }} camera={{ fov: 62, position: [0, 1.1, 0], near: 0.03, far: 400 }}>
           <RealCtx.Provider value>
             <Env intensity={0.35} exposure={0.5} />

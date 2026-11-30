@@ -164,7 +164,7 @@ const Corridor: React.FC<{ f: number }> = ({ f }) => {
   camera.updateMatrixWorld();
   const alarm = 0.5 + 0.5 * Math.sin(f * 0.35);
   const segs = 40;
-  const doorClose = k(f, [470, A.door + 10], [0, 1]);
+  const doorClose = interpolate(f, [470, A.door + 5, A.door + 40], [0, 0.45, 1], clamp); // still ~1.7 m open as we run through
   const doorZ = -(A.door - A.corridor) * 0.16 - 0.8;
   const pump = Math.sin(f * 0.45) * 0.07;
   const bimaZ = z - 4.6;
@@ -218,10 +218,6 @@ const Corridor: React.FC<{ f: number }> = ({ f }) => {
       {[-1, 1].map((s) => (
         <ToonBox key={s} size={[1.8, 3.2, 0.3]} position={[s * (0.9 + (1 - doorClose) * 1.6), 1.5, doorZ]} color="#7A828E" />
       ))}
-      <mesh position={[0, 1.5, doorZ - 0.2]}>
-        <planeGeometry args={[3.2, 3]} />
-        <meshBasicMaterial color="#1A1D24" />
-      </mesh>
       {/* Bima runs ahead, then looks back */}
       {f < A.door - 8 ? (
         <group position={[0.55, 0, bimaZ]} rotation={[0, Math.PI, 0]}>
@@ -262,7 +258,7 @@ const SmallShip: React.FC<{ ramp: number }> = ({ ramp }) => (
       <ToonBox size={[1.6, 0.12, 2.4]} position={[0, 0, 1.2]} color="#9AA2AE" />
     </group>
     <mesh position={[0, -0.6, 2.4]}>
-      <planeGeometry args={[1.4, 1.4]} />
+      <planeGeometry args={[1.9, 1.9]} />
       <meshBasicMaterial color="#14161C" />
     </mesh>
   </group>
@@ -432,10 +428,10 @@ const Cockpit: React.FC<{ f: number; damaged: number; alt: number; pull: number 
 
 const groundTex = () =>
   canvasTex("fields", 512, 512, (c) => {
-    c.fillStyle = "#A88E52";
+    c.fillStyle = "#C9A43A";
     c.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 26; i++) {
-      c.fillStyle = ["#C9A646", "#E2C15A", "#8FAE55", "#B89A50"][i % 4];
+      c.fillStyle = ["#D9AE2E", "#E8C84A", "#C9983A", "#F0D060"][i % 4];
       c.fillRect(hash(i) * 512, hash(i + 1) * 512, 60 + hash(i + 2) * 140, 40 + hash(i + 3) * 120);
     }
     for (let i = 0; i < 40; i++) { c.fillStyle = "#8E8C86"; c.beginPath(); c.arc(hash(i * 3) * 512, hash(i * 5) * 512, 3 + hash(i) * 6, 0, 7); c.fill(); }
@@ -600,7 +596,7 @@ const Act2World: React.FC = () => {
             <meshStandardMaterial map={groundTex()} roughness={1} />
           </mesh>
           {Array.from({ length: 10 }).map((_, i) => (
-            <Toon key={i} color={i % 2 ? "#8FA3B8" : "#7F94AA"} position={[-300 + i * 70, 0, -520 - hash(i) * 60]} scale={[50, 60 + hash(i) * 40, 40]} ow={0.01}>
+            <Toon key={i} color={i % 2 ? "#C9A24A" : "#B88E3A"} position={[-300 + i * 70, 0, -520 - hash(i) * 60]} scale={[50, 60 + hash(i) * 40, 40]} ow={0.01}>
               <coneGeometry args={[1, 1, 7]} />
             </Toon>
           ))}
