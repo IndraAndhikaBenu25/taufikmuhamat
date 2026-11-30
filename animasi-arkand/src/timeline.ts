@@ -2,7 +2,7 @@
 // Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 3445; // 114.8 s
+export const DURATION = 3520; // 117.3 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -52,7 +52,7 @@ export const PEEK: [number, number] = [2897, 2975]; // eyes snap open: someone a
 export const END_TITLE = 2941; // BERSAMBUNG over the slow-motion shot
 export const SLOWMO_START = 2921;
 export const SLOWMO_RATE = 0.2;
-export const CTA_START = 3157; // like / share / komen
+export const CTA_START = 3195; // like / share / komen
 /** real frame -> frame of the 3D scene (slows down for the cliffhanger) */
 export const sceneFrame = (f: number) => (f < SLOWMO_START ? f : SLOWMO_START + (f - SLOWMO_START) * SLOWMO_RATE);
 

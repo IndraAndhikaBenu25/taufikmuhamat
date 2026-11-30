@@ -56,10 +56,10 @@ export const NARASI: Line[] = [
   {id: '13', file: 'ARK1-13-siapa-itu_arkand.wav', start: 2907,
     text: 'Siapa... itu?',
     gaya: 'Bisikkan dengan sangat ketakutan, napas tertahan', speaker: 'arkand'},
-  {id: '14', file: 'ARK1-14-kawan-atau-lawan_narator.wav', start: 2990,
+  {id: '14', file: 'ARK1-14-kawan-atau-lawan_narator.wav', start: 2976,
     text: 'Siapakah sosok di gerbang itu...? Kawan... atau lawan?',
     gaya: 'Bacakan seperti narator film yang dalam dan berwibawa, pelan, penuh ketegangan dan misteri', speaker: 'narator', caption: false},
-  {id: '15', file: 'ARK1-15-like-share-komen_narator.wav', start: 3173,
+  {id: '15', file: 'ARK1-15-like-share-komen_narator.wav', start: 3212,
     text: 'Kalau kamu suka ceritanya, jangan lupa like, share, dan komen. Sampai jumpa di episode berikutnya!',
     gaya: 'Bacakan dengan hangat, ramah dan bersemangat, seperti narator yang menutup episode', speaker: 'narator', caption: false},
 ];

@@ -137,7 +137,7 @@ Ucapkan sangat mengantuk, makin lama makin pelan dan memudar, seperti hampir ter
 
 ## 13. ARK1-13-siapa-itu_arkand.wav
 - **Speaker:** Arkand → `Fin`
-- **Mulai di video:** 1:36.9  ·  **Maks. durasi:** 2.8 detik
+- **Mulai di video:** 1:36.9  ·  **Maks. durasi:** 2.3 detik
 - **Kalimat:** Siapa... itu?
 - **Teks untuk AI Studio:**
 
@@ -147,7 +147,7 @@ Bisikkan dengan sangat ketakutan, napas tertahan: Siapa... itu?
 
 ## 14. ARK1-14-kawan-atau-lawan_narator.wav
 - **Speaker:** Narator → `Arlo`
-- **Mulai di video:** 1:39.7  ·  **Maks. durasi:** 6.1 detik
+- **Mulai di video:** 1:39.2  ·  **Maks. durasi:** 7.9 detik
 - **Kalimat:** Siapakah sosok di gerbang itu...? Kawan... atau lawan?
 - **Teks untuk AI Studio:**
 
@@ -157,7 +157,7 @@ Bacakan seperti narator film yang dalam dan berwibawa, pelan, penuh ketegangan d
 
 ## 15. ARK1-15-like-share-komen_narator.wav
 - **Speaker:** Narator → `Arlo`
-- **Mulai di video:** 1:45.8  ·  **Maks. durasi:** 9.1 detik
+- **Mulai di video:** 1:47.1  ·  **Maks. durasi:** 10.3 detik
 - **Kalimat:** Kalau kamu suka ceritanya, jangan lupa like, share, dan komen. Sampai jumpa di episode berikutnya!
 - **Teks untuk AI Studio:**
 

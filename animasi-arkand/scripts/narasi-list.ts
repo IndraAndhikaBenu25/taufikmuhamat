@@ -11,7 +11,7 @@ export const NARASI_FILES = [
   {file: 'ARK1-10-merasa-aman_arkand.wav', start: 1935, nextStart: 2237},
   {file: 'ARK1-11-paman-di-sini_arkand.wav', start: 2237, nextStart: 2475},
   {file: 'ARK1-12-tidur-sebentar_arkand.wav', start: 2475, nextStart: 2907},
-  {file: 'ARK1-13-siapa-itu_arkand.wav', start: 2907, nextStart: 2990},
-  {file: 'ARK1-14-kawan-atau-lawan_narator.wav', start: 2990, nextStart: 3173},
-  {file: 'ARK1-15-like-share-komen_narator.wav', start: 3173, nextStart: undefined},
+  {file: 'ARK1-13-siapa-itu_arkand.wav', start: 2907, nextStart: 2976},
+  {file: 'ARK1-14-kawan-atau-lawan_narator.wav', start: 2976, nextStart: 3212},
+  {file: 'ARK1-15-like-share-komen_narator.wav', start: 3212, nextStart: undefined},
 ];
