@@ -2,7 +2,7 @@
 // Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 2800; // 93.3 s
+export const DURATION = 3170; // 105.7 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -45,19 +45,19 @@ export const SHELTER = 1560; // under the roof from here on
 export const TURN: [number, number] = [1558, 1590];
 export const WIPE: [number, number] = [1605, 1640];
 export const SIT: [number, number] = [1650, 1690];
-export const LOOK_LANTERN: [number, number] = [1885, 1965];
-export const YAWN: [number, number] = [1985, 2030];
-export const EYES_SHUT = 2190;
-export const PEEK: [number, number] = [2252, 2330]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
-export const END_TITLE = 2296; // BERSAMBUNG over the slow-motion shot
-export const SLOWMO_START = 2276;
+export const LOOK_LANTERN: [number, number] = [1960, 2045];
+export const YAWN: [number, number] = [2148, 2193];
+export const EYES_SHUT = 2575;
+export const PEEK: [number, number] = [2622, 2700]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
+export const END_TITLE = 2666; // BERSAMBUNG over the slow-motion shot
+export const SLOWMO_START = 2646;
 export const SLOWMO_RATE = 0.2;
-export const CTA_START = 2512; // like / share / komen
+export const CTA_START = 2882; // like / share / komen
 /** real frame -> frame of the 3D scene (slows down for the cliffhanger) */
 export const sceneFrame = (f: number) => (f < SLOWMO_START ? f : SLOWMO_START + (f - SLOWMO_START) * SLOWMO_RATE);
 
 // ---------- lightning ----------
-export const LIGHTNING = [165, 540, 1186, 1600, 2254];
+export const LIGHTNING = [165, 540, 1186, 1600, 2624];
 export const CLOSE_STRIKE = 2; // index of the bolt that hits the keep
 export const flashAt = (f: number) => {
   let v = 0;
@@ -183,13 +183,13 @@ export const lidAt = (f: number) => {
   if (f < 110) c = 1 - smooth(range(f, EYES_OPEN, 75)) + bump(f, 84, 89, 5) * 0.9;
   // normal blinks
   const b = (f + 17) % 97;
-  if (f >= 110 && f < 2035 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
+  if (f >= 110 && f < 2198 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
   // flinch at lightning
   for (const L of LIGHTNING) if (f >= L && f < L + 7 && f < EYES_SHUT) c = Math.max(c, 0.75 * Math.sin(((f - L) / 7) * Math.PI));
   // sleepy
-  if (f >= 2035) {
+  if (f >= 2198) {
     const seq: [number, number][] = [
-      [2035, 0.1], [2060, 0.5], [2075, 0.2], [2100, 0.7], [2120, 0.35], [2150, 0.85], [2165, 0.6], [EYES_SHUT, 1],
+      [2198, 0.1], [2260, 0.45], [2290, 0.15], [2350, 0.6], [2395, 0.3], [2460, 0.78], [2500, 0.5], [2545, 0.9], [EYES_SHUT, 1],
     ];
     let v = seq[0][1];
     for (let i = 0; i < seq.length - 1; i++) {
