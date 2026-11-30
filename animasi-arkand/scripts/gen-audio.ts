@@ -2,7 +2,7 @@
 // Run: node scripts/gen-audio.ts
 import {writeFileSync} from 'node:fs';
 import {
-  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, CLOSE_STRIKE, SHELTER, STUMBLE, SLUMP, YAWN, EYES_SHUT, PEEK, END_TITLE, WIPE,
+  DURATION, FPS, LIGHTNING, LOCK_BREAK, PUSH1, PUSH2, STEP_FRAMES, CLOSE_STRIKE, ARRIVE, SHELTER, STUMBLE, SLUMP, YAWN, EYES_SHUT, PEEK, END_TITLE, WIPE,
   charAt, gustAt, clamp,
 } from '../src/timeline.ts';
 
@@ -159,17 +159,18 @@ const tone = (startS: number, durS: number, freq: number, amp: number, attack = 
 };
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 // slow sad pad: Am - F - C - G - Am - Dm - F - E ...
-const chords = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62], [57, 60, 64], [50, 53, 57], [53, 57, 60], [52, 56, 59], [57, 60, 64], [53, 57, 60]];
+const prog = [[57, 60, 64], [53, 57, 60], [48, 55, 60], [55, 59, 62], [57, 60, 64], [50, 53, 57], [53, 57, 60], [52, 56, 59]];
+const chords = Array.from({length: 20}, (_, i) => prog[i % prog.length]);
 chords.forEach((ch, i) => {
   const st = 1 + i * 4;
-  if (st > 38) return;
-  const tenseCut = st > 13 && st < 19 ? 0.4 : 1; // pad drops out at the gate (drone takes over)
+  if (st > DURATION / FPS - 8) return;
+  const tenseCut = st > ARRIVE / FPS - 2 && st < LOCK_BREAK / FPS + 1 ? 0.35 : 1; // pad drops out at the gate (drone takes over)
   ch.forEach((m, k) => tone(st, 3.6, hz(m), 0.022 * tenseCut, 1.2, 2.0, (k - 1) * 0.3));
   tone(st, 3.6, hz(ch[0] - 12), 0.03 * tenseCut, 1.0, 2.0);
 });
 // tension drone at the gate, rising
 {
-  const s0 = fr(380), s1 = fr(LOCK_BREAK);
+  const s0 = fr(ARRIVE), s1 = fr(LOCK_BREAK);
   for (let i = s0; i < s1 + SR; i++) {
     const t = (i - s0) / SR;
     const k = Math.min(1, (i - s0) / (s1 - s0));
@@ -185,7 +186,7 @@ chords.forEach((ch, i) => {
   for (let i = 0; i < N; i++) {
     const f = (i / SR) * FPS;
     if (f > EYES_SHUT + 10 || f < 30) continue;
-    const tired = f < 380 ? 0.8 : f < LOCK_BREAK ? 1.1 : f < SHELTER ? 0.8 : f < YAWN[0] ? 0.5 : 0.3;
+    const tired = f < ARRIVE ? 0.8 : f < LOCK_BREAK ? 1.1 : f < SHELTER ? 0.8 : f < YAWN[0] ? 0.5 : 0.3;
     const rate = f < LOCK_BREAK ? 0.55 : 0.4;
     const ph = ((i / SR) * rate) % 1;
     const env = Math.pow(Math.sin(ph * Math.PI), 2) * (ph < 0.5 ? 1 : 0.7);
@@ -234,7 +235,7 @@ for (let f = SHELTER; f < DURATION - 20; f += 3 + Math.floor(rnd() * 5)) {
 }
 // lullaby music box while he falls asleep
 const lull = [76, 72, 69, 72, 74, 71, 67, 71, 72, 69, 64, 69, 71, 68, 64, 69];
-lull.forEach((m, i) => tone(31.0 + i * 0.5, 0.1, hz(m), 0.05, 0, 0.1, 0.25, true));
+lull.forEach((m, i) => tone(YAWN[1] / FPS + 0.5 + i * 0.55, 0.1, hz(m), 0.05, 0, 0.1, 0.25, true));
 // peek: dissonant sting
 {
   const st = (PEEK[0] + 2) / FPS;

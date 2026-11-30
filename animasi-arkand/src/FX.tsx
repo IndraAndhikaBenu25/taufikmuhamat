@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {T, rand} from './toon';
-import {LIGHTNING, CLOSE_STRIKE, PEEK, flashAt} from './timeline';
+import {LIGHTNING, CLOSE_STRIKE, PEEK, LOOK_WINDOW, flashAt} from './timeline';
 
 // ---------- wind-driven rain sheets (big scrolling streak planes) ----------
 const streakTex = (() => {
@@ -183,8 +183,9 @@ export const Stranger: React.FC<{frame: number}> = ({frame}) => {
   const flash = flashAt(frame);
   const sway = Math.sin(frame * 0.15) * 0.05;
   return (
-    <group position={[0.25, 0, 6.6]} rotation={[0, Math.PI + 0.1, 0]}>
-      <T kind="cone" args={[0.75, 2.6, 10]} color="#0c0b12" ol={0.03} position={[0, 1.3, 0]} rotation={[0, 0, sway * 0.3]} />
+    // stands OUTSIDE the gate, seen through the gap the open left door left behind
+    <group position={[-0.5, 0, 7.6]} rotation={[0, Math.PI + 0.05, 0]}>
+      <T kind="cone" args={[0.5, 2.6, 10]} color="#0c0b12" ol={0.03} position={[0, 1.3, 0]} rotation={[0, 0, sway * 0.3]} />
       <T kind="sphere" args={[0.38, 14, 10]} color="#0c0b12" ol={0.03} position={[0, 2.65, 0]} />
       <T kind="cone" args={[0.45, 0.7, 10]} color="#0c0b12" ol={0.03} position={[0, 3.0, -0.05]} rotation={[-0.25, 0, 0]} />
       {/* glowing eyes */}
@@ -199,6 +200,25 @@ export const Stranger: React.FC<{frame: number}> = ({frame}) => {
         <T kind="cyl" args={[0.12, 0.12, 0.3, 6]} color="#ffc46b" emissive="#ff9a2e" ol={0.015} />
         <pointLight color="#ffab52" intensity={7} distance={6} decay={1.6} />
       </group>
+    </group>
+  );
+};
+
+// ---------- something watching from the dark window ----------
+export const WindowEyes: React.FC<{frame: number}> = ({frame}) => {
+  const a = LOOK_WINDOW[0] + 22;
+  const b = LOOK_WINDOW[1] - 12;
+  if (frame < a || frame > b) return null;
+  const blink = (frame - a) % 40 < 3;
+  const fade = Math.min(1, (frame - a) / 6) * Math.min(1, (b - frame) / 4);
+  return (
+    <group position={[0, 12.1, -3.4]}>
+      {[-0.17, 0.17].map((x, i) => (
+        <mesh key={i} position={[x, 0, 0]} scale={[0.14, blink ? 0.012 : 0.07, 0.02]}>
+          <sphereGeometry args={[1, 10, 6]} />
+          <meshBasicMaterial color="#ffe28a" transparent opacity={fade} fog={false} />
+        </mesh>
+      ))}
     </group>
   );
 };

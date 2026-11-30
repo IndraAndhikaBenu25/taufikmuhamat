@@ -1,10 +1,13 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {
-  CAPTIONS, KEYWORDS, DURATION, END_TITLE, EYES_SHUT, PEEK, PUSH1, PUSH2, SHELTER, WIPE, LIGHTNING, CLOSE_STRIKE,
+  KEYWORDS, DURATION, STUMBLE, SLUMP, YAWN, END_TITLE, EYES_SHUT, PEEK, PUSH1, PUSH2, SHELTER, WIPE, LIGHTNING, CLOSE_STRIKE,
   bump, flashAt, lidAt, range, smooth,
 } from './timeline';
 import {rand} from './toon';
+import {NARASI, lineFrames} from './narasi';
+
+const CAPTIONS = NARASI.map((l) => ({from: l.start, to: l.start + lineFrames(l), text: l.text.toUpperCase()}));
 
 const LIME = '#C8F53A';
 const INK = '#16121f';
@@ -13,10 +16,10 @@ const mono = "'JetBrains Mono', 'DejaVu Sans Mono', monospace";
 // exhaustion blur applied to the 3D layer
 export const blurAt = (f: number) => {
   let b = 0.35 + 0.45 * Math.max(0, Math.sin(f * 0.07));
-  if (f < 70) b += 4 * (1 - range(f, 20, 70));
-  b += 1.6 * bump(f, 262, 285, 4); // stumble
-  b += 1.2 * bump(f, 488, 518, 10); // slump
-  if (f > 960) b += 5 * smooth(range(f, 960, EYES_SHUT)) * (0.7 + 0.3 * Math.sin(f * 0.2));
+  if (f < 100) b += 4 * (1 - range(f, 40, 100));
+  b += 1.6 * bump(f, STUMBLE[0], STUMBLE[1] - 5, 4); // stumble
+  b += 1.2 * bump(f, SLUMP[0], SLUMP[1], 10); // slump
+  if (f > YAWN[1]) b += 5 * smooth(range(f, YAWN[1], EYES_SHUT)) * (0.7 + 0.3 * Math.sin(f * 0.2));
   if (f >= PEEK[0]) b = 1.4;
   return b;
 };
@@ -72,7 +75,7 @@ const Caption: React.FC<{frame: number}> = ({frame}) => {
 const LensDrops: React.FC<{frame: number}> = ({frame}) => {
   const drops: React.ReactNode[] = [];
   const wipeX = 1080 * (1 - range(frame, WIPE[0] + 4, WIPE[1] - 4)); // hand sweeps right -> left
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 150; i++) {
     const born = 95 + i * 10 + rand(i) * 8;
     if (born > SHELTER || frame < born) continue;
     const age = frame - born;
@@ -84,7 +87,8 @@ const LensDrops: React.FC<{frame: number}> = ({frame}) => {
     if (y > 1980) continue;
     // wiped away
     if (frame >= WIPE[0] + 4 && x0 > wipeX) continue;
-    const appear = smooth(age / 4);
+    if (!slides && age > 330) continue;
+    const appear = smooth(age / 4) * (slides ? 1 : 1 - smooth((age - 270) / 60));
     drops.push(
       <div key={i} style={{position: 'absolute', left: x0 - size / 2, top: y - size / 2, width: size, height: size * 1.12,
         borderRadius: '50% 50% 48% 48%', opacity: 0.75 * appear,

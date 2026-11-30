@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {T, rand, toonMat} from './toon';
-import {LIGHTNING} from './timeline';
+import {LIGHTNING, lerp} from './timeline';
 
 // ---------------- sky dome with drifting toon storm clouds ----------------
 const skyVert = /* glsl */ `
@@ -24,8 +24,8 @@ void main(){
   vec3 hor = vec3(0.20,0.15,0.28);
   vec3 col = mix(hor, zen, smoothstep(0.0, 0.55, h));
   // city glow (pink) toward -x/-z
-  float city = pow(max(0.0, dot(normalize(vec3(d.x,0.0,d.z)), normalize(vec3(-0.7,0.0,-0.7)))), 3.0);
-  col += vec3(0.55,0.18,0.38) * city * smoothstep(0.35, 0.0, h) * 0.7;
+  float city = pow(max(0.0, dot(normalize(vec3(d.x,0.0,d.z)), normalize(vec3(-0.7,0.0,-0.7)))), 3.0) + pow(max(0.0, dot(normalize(vec3(d.x,0.0,d.z)), vec3(0.0,0.0,1.0))), 4.0);
+  col += vec3(0.55,0.28,0.16) * city * smoothstep(0.3, 0.0, h) * 0.55; // torch glow of the capital
   // clouds
   vec2 uv = d.xz / (h + 0.25) * 1.6 + vec2(uTime*0.09, uTime*0.025);
   float c = fbm(uv) + 0.5*fbm(uv*2.7 - uTime*0.05);
@@ -144,33 +144,165 @@ const windowTex = (() => {
   };
 })();
 
+// medieval capital of the kingdom: houses with steep roofs, towers, a city wall and a royal castle
+const houseTex = (() => {
+  let tex: THREE.CanvasTexture | null = null;
+  return () => {
+    if (tex) return tex;
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 128;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#3a2c2a';
+    g.fillRect(0, 0, 128, 128);
+    // timber frame
+    g.strokeStyle = '#1e1416';
+    g.lineWidth = 5;
+    g.strokeRect(2, 2, 124, 124);
+    g.beginPath();
+    g.moveTo(0, 64); g.lineTo(128, 64);
+    g.moveTo(64, 0); g.lineTo(64, 128);
+    g.moveTo(0, 0); g.lineTo(64, 64);
+    g.stroke();
+    // small arched windows, a few lit by candles
+    for (const [x, y, k] of [[22, 26, 1], [88, 26, 0], [22, 88, 0], [88, 88, 1]] as const) {
+      g.fillStyle = k ? '#ffb85a' : '#140f14';
+      g.beginPath();
+      g.moveTo(x, y + 22); g.lineTo(x, y + 8); g.arc(x + 9, y + 8, 9, Math.PI, 0); g.lineTo(x + 18, y + 22);
+      g.fill();
+    }
+    tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  };
+})();
+
+type House = {x: number; z: number; w: number; h: number; d: number; ry: number; tower: boolean};
 export const City: React.FC = () => {
-  const blds = useMemo(() => {
-    const out: {x: number; z: number; w: number; h: number; d: number}[] = [];
-    for (let i = 0; i < 34; i++) {
-      const a = -2.0 - rand(i) * 1.6; // angle around the palace (behind-left)
-      const r = 55 + rand(i + 9) * 40;
-      out.push({x: Math.cos(a) * r, z: Math.sin(a) * r, w: 4 + rand(i + 3) * 6, h: 8 + rand(i + 5) * 26, d: 4 + rand(i + 1) * 5});
+  const houses = useMemo(() => {
+    const out: House[] = [];
+    for (let i = 0; i < 90; i++) {
+      // behind-left of the palace, plus the part of the capital Arkand came from (behind him)
+      const a = i < 55 ? -2.0 - rand(i) * 1.6 : 1.15 + rand(i) * 0.9;
+      const r = i < 55 ? 45 + rand(i + 9) * 45 : 70 + rand(i + 9) * 40;
+      const tower = rand(i + 77) > 0.9;
+      out.push({x: Math.cos(a) * r, z: Math.sin(a) * r, w: tower ? 3 : 3 + rand(i + 3) * 3.5, h: tower ? 13 + rand(i + 5) * 9 : 4.5 + rand(i + 5) * 5,
+        d: tower ? 3 : 3 + rand(i + 1) * 3, ry: rand(i + 2) * 1.5, tower});
     }
     return out;
   }, []);
   const mats = useMemo(
     () =>
-      blds.map((b) => {
-        const t = windowTex().clone();
-        t.repeat.set(b.w / 6, b.h / 12);
+      houses.map((b) => {
+        const t = houseTex().clone();
+        t.repeat.set(Math.max(1, Math.round(b.w / 2.5)), Math.max(1, Math.round(b.h / 2.6)));
         t.needsUpdate = true;
-        return new THREE.MeshBasicMaterial({map: t, color: '#c9b9d9'});
+        return new THREE.MeshBasicMaterial({map: t, color: '#d8c8c0'});
       }),
-    [blds],
+    [houses],
   );
+  const roofA = useMemo(() => new THREE.MeshBasicMaterial({color: '#4a2622'}), []);
+  const roofB = useMemo(() => new THREE.MeshBasicMaterial({color: '#2c3440'}), []);
+  const stone = useMemo(() => new THREE.MeshBasicMaterial({color: '#4a302a'}), []);
+  const flag = useMemo(() => new THREE.MeshBasicMaterial({color: '#b3263a', side: THREE.DoubleSide}), []);
+  const torch = useMemo(() => new THREE.MeshBasicMaterial({color: '#ffb04a', fog: false}), []);
+  // city wall segments in front of each cluster
+  const walls = [
+    {a0: -2.05, a1: -3.55, r: 40},
+    {a0: 1.1, a1: 2.1, r: 64},
+  ];
   return (
     <group>
-      {blds.map((b, i) => (
-        <mesh key={i} position={[b.x, b.h / 2, b.z]} material={mats[i]}>
-          <boxGeometry args={[b.w, b.h, b.d]} />
-        </mesh>
+      {houses.map((b, i) => (
+        <group key={i} position={[b.x, 0, b.z]} rotation={[0, b.ry, 0]}>
+          {b.tower ? (
+            <>
+              <mesh position={[0, b.h / 2, 0]} material={stone}>
+                <cylinderGeometry args={[1.6, 1.8, b.h, 12]} />
+              </mesh>
+              <mesh position={[0, b.h + 2.2, 0]} material={i % 2 ? roofA : roofB}>
+                <coneGeometry args={[2.2, 4.4, 12]} />
+              </mesh>
+              <mesh position={[0.9, b.h + 5, 0]} material={flag}>
+                <planeGeometry args={[1.6, 0.9]} />
+              </mesh>
+            </>
+          ) : (
+            <>
+              <mesh position={[0, b.h / 2, 0]} material={mats[i]}>
+                <boxGeometry args={[b.w, b.h, b.d]} />
+              </mesh>
+              <mesh position={[0, b.h + b.w * 0.42, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1, 1, b.d / b.w]} material={i % 3 ? roofA : roofB}>
+                <coneGeometry args={[b.w * 0.78, b.w * 0.85, 4]} />
+              </mesh>
+              {i % 4 === 0 ? (
+                <mesh position={[b.w * 0.25, b.h + b.w * 0.55, 0]} material={stone}>
+                  <boxGeometry args={[0.5, 1.6, 0.5]} />
+                </mesh>
+              ) : null}
+            </>
+          )}
+        </group>
       ))}
+      {walls.map((w, k) =>
+        Array.from({length: 26}).map((_, j) => {
+          const a = lerp(w.a0, w.a1, j / 25);
+          const x = Math.cos(a) * w.r;
+          const z = Math.sin(a) * w.r;
+          const seg = (Math.abs(w.a1 - w.a0) * w.r) / 25 + 0.4;
+          const gateTower = j % 8 === 0;
+          return (
+            <group key={`${k}-${j}`} position={[x, 0, z]} rotation={[0, -a + Math.PI / 2, 0]}>
+              <mesh position={[0, 1.6, 0]} material={stone}>
+                <boxGeometry args={[seg, 3.2, 1.2]} />
+              </mesh>
+              {gateTower ? (
+                <>
+                  <mesh position={[0, 4.5, 0]} material={stone}>
+                    <boxGeometry args={[3, 9, 3]} />
+                  </mesh>
+                  <mesh position={[0, 10.5, 0]} rotation={[0, Math.PI / 4, 0]} material={roofA}>
+                    <coneGeometry args={[2.6, 3.2, 4]} />
+                  </mesh>
+                  <mesh position={[0, 7.0, 1.6]} material={torch}>
+                    <sphereGeometry args={[0.35, 6, 4]} />
+                  </mesh>
+                </>
+              ) : (
+                <mesh position={[0, 3.5, 0]} material={stone}>
+                  <boxGeometry args={[seg * 0.5, 0.6, 1.2]} />
+                </mesh>
+              )}
+            </group>
+          );
+        }),
+      )}
+      {/* the royal castle of the capital, far away on a hill */}
+      <group position={[-70, 0, -95]}>
+        <mesh position={[0, 3, 0]} material={stone}>
+          <cylinderGeometry args={[22, 28, 6, 16]} />
+        </mesh>
+        <mesh position={[0, 14, 0]} material={stone}>
+          <boxGeometry args={[18, 16, 12]} />
+        </mesh>
+        {[-10, 10, -4, 4].map((x, i) => (
+          <group key={i} position={[x, 0, i < 2 ? 4 : -6]}>
+            <mesh position={[0, 16 + i * 3, 0]} material={stone}>
+              <cylinderGeometry args={[2.2, 2.4, 32 + i * 6, 12]} />
+            </mesh>
+            <mesh position={[0, 35 + i * 6, 0]} material={roofA}>
+              <coneGeometry args={[3, 7, 12]} />
+            </mesh>
+            <mesh position={[1.2, 40 + i * 6, 0]} material={flag}>
+              <planeGeometry args={[2.4, 1.3]} />
+            </mesh>
+            <mesh position={[0, 22 + i * 3, 2.3]} material={torch}>
+              <boxGeometry args={[0.8, 1.4, 0.1]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
     </group>
   );
 };

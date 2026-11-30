@@ -1,0 +1,15 @@
+export const NARASI_FILES = [
+  {file: 'arkand-ep1-01-namaku-arkand.wav', start: 25, nextStart: 222},
+  {file: 'arkand-ep1-02-ibukota-mengusirku.wav', start: 222, nextStart: 452},
+  {file: 'arkand-ep1-03-istana-tua.wav', start: 452, nextStart: 694},
+  {file: 'arkand-ep1-04-sedikit-lagi.wav', start: 694, nextStart: 864},
+  {file: 'arkand-ep1-05-terkunci.wav', start: 864, nextStart: 966},
+  {file: 'arkand-ep1-06-ayolah-buka.wav', start: 966, nextStart: 1060},
+  {file: 'arkand-ep1-07-tenagaku-habis.wav', start: 1060, nextStart: 1222},
+  {file: 'arkand-ep1-08-gerbang-terbuka.wav', start: 1222, nextStart: 1356},
+  {file: 'arkand-ep1-09-sedang-diawasi.wav', start: 1356, nextStart: 1695},
+  {file: 'arkand-ep1-10-merasa-aman.wav', start: 1695, nextStart: 1892},
+  {file: 'arkand-ep1-11-siapa-menyalakan-lentera.wav', start: 1892, nextStart: 2040},
+  {file: 'arkand-ep1-12-tidur-sebentar.wav', start: 2040, nextStart: 2262},
+  {file: 'arkand-ep1-13-siapa-itu.wav', start: 2262, nextStart: undefined},
+];

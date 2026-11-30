@@ -1,9 +1,8 @@
 // Shared timeline: used by the Remotion scene AND by scripts/gen-audio.ts
-// (so footsteps, thunder and the gate sounds line up with the picture).
-// Version 2: first-person POV through Arkand's eyes.
+// Version 3: first-person POV, narrated, 81 s.
 
 export const FPS = 30;
-export const DURATION = 1290; // 43 s
+export const DURATION = 2440; // 81 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -22,9 +21,39 @@ export const range = (f: number, a: number, b: number) => clamp((f - a) / (b - a
 /** 0 -> 1 -> 0 bump between a..b with soft edges of length e */
 export const bump = (f: number, a: number, b: number, e = 10) => smooth(range(f, a - e, a)) * (1 - smooth(range(f, b, b + e)));
 
+// ---------- story beats ----------
+export const EYES_OPEN = 50;
+export const LOOK_PALACE: [number, number] = [100, 160];
+export const LOOK_BACK: [number, number] = [212, 318]; // look back at the city that rejected him
+export const WALK_START = 330;
+export const SHIELD: [number, number] = [380, 820];
+export const STUMBLE: [number, number] = [650, 678];
+export const ARRIVE = 840;
+export const LOOK_UP: [number, number] = [850, 885];
+export const LOOK_LOCK: [number, number] = [892, 920];
+export const PUSH1: [number, number] = [940, 1010];
+export const SLUMP: [number, number] = [1035, 1110];
+export const PUSH2: [number, number] = [1120, 1162];
+export const DESPAIR: [number, number] = [1168, 1188];
+export const LOCK_BREAK = 1190;
+export const RECOIL: [number, number] = [1190, 1220];
+export const GATE_LEAVE = 1245;
+export const LOOK_TOWER: [number, number] = [1228, 1265];
+export const LOOK_WINDOW: [number, number] = [1300, 1380]; // glowing eyes in the dark window
+export const STEPS: [number, number] = [1460, 1505];
+export const SHELTER = 1560; // under the roof from here on
+export const TURN: [number, number] = [1558, 1590];
+export const WIPE: [number, number] = [1605, 1640];
+export const SIT: [number, number] = [1650, 1690];
+export const LOOK_LANTERN: [number, number] = [1885, 1965];
+export const YAWN: [number, number] = [1985, 2030];
+export const EYES_SHUT = 2190;
+export const PEEK: [number, number] = [2252, 2305]; // eyes snap open: someone at the gate
+export const END_TITLE = 2330;
+
 // ---------- lightning ----------
-export const LIGHTNING = [75, 205, 560, 815, 1152];
-export const CLOSE_STRIKE = 2; // index of the bolt that hits the tower
+export const LIGHTNING = [165, 540, 1186, 1600, 2254];
+export const CLOSE_STRIKE = 2; // index of the bolt that hits the keep
 export const flashAt = (f: number) => {
   let v = 0;
   for (const L of LIGHTNING) {
@@ -41,9 +70,6 @@ export const flashAt = (f: number) => {
 };
 
 // ---------- gate ----------
-export const LOCK_BREAK = 562;
-export const PUSH1: [number, number] = [440, 482];
-export const PUSH2: [number, number] = [524, 556];
 const rattle = (f: number, [a, b]: [number, number]) =>
   f >= a && f <= b ? Math.sin(f * 2.3) * 0.045 * Math.sin(((f - a) / (b - a)) * Math.PI) : 0;
 
@@ -60,15 +86,15 @@ export const gateRightAngle = (f: number) => {
 // ---------- Arkand path ----------
 type Key = [frame: number, x: number, z: number];
 const PATH: Key[] = [
-  [0, 0.5, 30],
-  [100, 0.5, 30],
-  [380, -0.2, 8.15],
-  [590, -0.2, 8.15],
-  [625, -0.45, 6.0],
-  [690, -0.45, 3.3],
-  [745, -0.45, 1.3],
-  [790, -0.6, -1.1],
-  [5000, -0.6, -1.1],
+  [0, 0.5, 32],
+  [WALK_START, 0.5, 32],
+  [ARRIVE, -0.2, 8.15],
+  [GATE_LEAVE - 15, -0.2, 8.15],
+  [GATE_LEAVE + 25, -0.45, 6.0],
+  [STEPS[0] - 30, -0.45, 3.3],
+  [STEPS[1], -0.45, 1.3],
+  [SHELTER + 5, -0.6, -1.1],
+  [99999, -0.6, -1.1],
 ];
 
 export const groundY = (z: number) => {
@@ -80,9 +106,6 @@ export const groundY = (z: number) => {
   return Math.min(1, 0.25 * (i + smooth(fr * 2.2)));
 };
 
-// stumble: walking pauses briefly
-export const STUMBLE: [number, number] = [262, 290];
-
 const posRaw = (f: number) => {
   for (let i = 0; i < PATH.length - 1; i++) {
     const [f0, x0, z0] = PATH[i];
@@ -90,11 +113,17 @@ const posRaw = (f: number) => {
     if (f >= f0 && f <= f1) {
       let t = (f - f0) / (f1 - f0);
       if (i === 1) {
-        // slow down during the stumble (time warp)
-        const lost = 18;
+        // lose ground during the stumble
+        const lost = 20;
         const g = f - f0 - lost * smooth(range(f, STUMBLE[0], STUMBLE[1]));
         t = clamp(g / (f1 - f0 - lost));
         t = 1 - Math.pow(1 - t, 1.3);
+      }
+      if (i === 4) {
+        // slow, cautious walk across the courtyard (pause while looking at the window)
+        const pause = 30;
+        const g = f - f0 - pause * smooth(range(f, LOOK_WINDOW[0], LOOK_WINDOW[0] + 35));
+        t = clamp(g / (f1 - f0 - pause));
       }
       if (i === 6) t = 1 - Math.pow(1 - t, 1.35);
       return {x: lerp(x0, x1, t), z: lerp(z0, z1, t)};
@@ -141,38 +170,21 @@ export const STEP_FRAMES: number[] = (() => {
   return out;
 })();
 
-// ---------- story beats ----------
-export const EYES_OPEN = 40;
-export const SHIELD: [number, number] = [140, 335];
-export const LOOK_UP: [number, number] = [388, 418];
-export const LOOK_LOCK: [number, number] = [420, 438];
-export const SLUMP: [number, number] = [488, 518];
-export const RECOIL: [number, number] = [562, 588];
-export const LOOK_TOWER: [number, number] = [648, 676];
-export const TURN: [number, number] = [770, 800];
-export const WIPE: [number, number] = [836, 866];
-export const SIT: [number, number] = [872, 908];
-export const YAWN: [number, number] = [935, 975];
-export const EYES_SHUT = 1078;
-export const PEEK: [number, number] = [1150, 1192]; // eyes snap open: someone at the gate
-export const END_TITLE = 1205;
-export const SHELTER = 788; // under the roof from here on
-
 // eyelid closure 0 open .. 1 shut
 export const lidAt = (f: number) => {
   if (f < EYES_OPEN) return 1;
   let c = 0;
   // waking: two heavy blinks
-  if (f < 95) c = 1 - smooth(range(f, EYES_OPEN, 58)) + bump(f, 66, 70, 5) * 0.9;
+  if (f < 110) c = 1 - smooth(range(f, EYES_OPEN, 75)) + bump(f, 84, 89, 5) * 0.9;
   // normal blinks
-  const b = (f + 17) % 91;
-  if (f >= 95 && f < 960 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
+  const b = (f + 17) % 97;
+  if (f >= 110 && f < 2035 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
   // flinch at lightning
-  for (const L of LIGHTNING) if (f >= L && f < L + 7 && f < 1100) c = Math.max(c, 0.75 * Math.sin(((f - L) / 7) * Math.PI));
+  for (const L of LIGHTNING) if (f >= L && f < L + 7 && f < EYES_SHUT) c = Math.max(c, 0.75 * Math.sin(((f - L) / 7) * Math.PI));
   // sleepy
-  if (f >= 960) {
+  if (f >= 2035) {
     const seq: [number, number][] = [
-      [960, 0.15], [985, 0.55], [998, 0.2], [1015, 0.75], [1030, 0.35], [1050, 0.88], [1062, 0.6], [EYES_SHUT, 1],
+      [2035, 0.1], [2060, 0.5], [2075, 0.2], [2100, 0.7], [2120, 0.35], [2150, 0.85], [2165, 0.6], [EYES_SHUT, 1],
     ];
     let v = seq[0][1];
     for (let i = 0; i < seq.length - 1; i++) {
@@ -185,25 +197,15 @@ export const lidAt = (f: number) => {
   return clamp(c);
 };
 
-// ---------- captions (2 words at a time, first person) ----------
-export const CAPTIONS: {from: number; to: number; text: string}[] = [
-  {from: 48, to: 200, text: 'BADAI MENGAMUK DI PINGGIR KOTA...'},
-  {from: 212, to: 378, text: 'AKU HARUS MENEMUKAN TEMPAT BERTEDUH'},
-  {from: 386, to: 470, text: 'GERBANGNYA... TERKUNCI RAPAT'},
-  {from: 486, to: 556, text: 'TENAGAKU HAMPIR HABIS'},
-  {from: 566, to: 630, text: 'PETIR! GERBANGNYA TERBUKA!'},
-  {from: 700, to: 790, text: 'AKHIRNYA... TEMPAT BERTEDUH'},
-  {from: 905, to: 1070, text: 'MATAKU... BERAT SEKALI...'},
-  {from: 1158, to: 1196, text: 'SIAPA... ITU?'},
-];
 export const KEYWORDS = [
-  'BADAI', 'MENGAMUK', 'BERTEDUH', 'TERKUNCI', 'HABIS', 'PETIR', 'TERBUKA', 'BERAT', 'ITU', 'SIAPA',
+  'ARKAND', 'BADAI', 'MENGUSIRKU', 'KOSONG', 'BERANI', 'BUKA', 'HABIS', 'TERBUKA', 'MASUK', 'DIAWASI',
+  'AMAN', 'LENTERA', 'BERAT', 'TIDUR', 'ITU', 'SIAPA', 'PULANG', 'MENJATUHKANKU',
 ];
 
 // wind strength 0..~1.5
 export const gustAt = (f: number) => {
   const base = 0.45 + 0.35 * Math.sin(f * 0.043) * Math.sin(f * 0.011 + 1.3);
-  const burst = Math.exp(-Math.pow((f - 568) / 18, 2)); // the gust that throws the gate open
-  const push = Math.exp(-Math.pow((f - 240) / 14, 2)); // the gust that makes him stumble
+  const burst = Math.exp(-Math.pow((f - (LOCK_BREAK + 6)) / 18, 2)); // the gust that throws the gate open
+  const push = Math.exp(-Math.pow((f - (STUMBLE[0] - 22)) / 14, 2)); // the gust that makes him stumble
   return clamp(base + burst * 0.9 + push * 0.8, 0, 1.5);
 };

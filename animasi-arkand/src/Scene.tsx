@@ -4,11 +4,11 @@ import {useThree} from '@react-three/fiber';
 import {Arkand, Pose} from './Arkand';
 import {Palace} from './Palace';
 import {Bolt, City, Ground, Lantern, Leaves, Rain, Sky, Splashes, Trees} from './World';
-import {Mist, RainSheets, RoofDrips, Stranger, StrikeFX} from './FX';
+import {Mist, RainSheets, RoofDrips, Stranger, StrikeFX, WindowEyes} from './FX';
 import {T} from './toon';
 import {
   LIGHTNING, CLOSE_STRIKE, LOCK_BREAK, PUSH1, PUSH2, SHIELD, STUMBLE, LOOK_UP, LOOK_LOCK, SLUMP, RECOIL,
-  LOOK_TOWER, TURN, WIPE, SIT, YAWN, EYES_SHUT, PEEK,
+  LOOK_TOWER, TURN, WIPE, SIT, YAWN, EYES_SHUT, PEEK, LOOK_PALACE, LOOK_BACK, DESPAIR, LOOK_WINDOW, STEPS, LOOK_LANTERN, EYES_OPEN,
   bump, charAt, clamp, gustAt, easeInOut, flashAt, lerp, range, smooth,
 } from './timeline';
 
@@ -51,6 +51,18 @@ const bodyAt = (f: number): {pose: Pose; pos: V3; rotY: number} => {
 // ---------------- POV camera ----------------
 export type Pov = {pos: THREE.Vector3; yaw: number; pitch: number; roll: number; fov: number};
 
+// yaw/pitch that make the camera look at a world point (camera looks down -z at yaw 0)
+const aim = (from: THREE.Vector3, to: V3, ref = 0) => {
+  const dx = to[0] - from.x;
+  const dy = to[1] - from.y;
+  const dz = to[2] - from.z;
+  let yaw = Math.atan2(-dx, -dz);
+  while (yaw - ref > Math.PI) yaw -= 2 * Math.PI;
+  while (yaw - ref < -Math.PI) yaw += 2 * Math.PI;
+  const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  return {yaw, pitch};
+};
+
 const shakeN = (f: number, k: number) => Math.sin(f * 1.7 + k) * 0.6 + Math.sin(f * 3.1 + k * 2) * 0.4;
 
 export const povAt = (f: number): Pov => {
@@ -78,10 +90,14 @@ export const povAt = (f: number): Pov => {
   let fov = 58;
 
   // waking up on the road: from looking at the mud up to the palace (revealed by lightning)
-  if (f < 110) pitch = lerp(-0.55, 0.14, easeInOut(range(f, 45, 100)));
+  if (f < LOOK_PALACE[1] + 10) pitch = lerp(-0.55, 0.14, easeInOut(range(f, EYES_OPEN + 20, LOOK_PALACE[1])));
+  // look back at the city that shut him out
+  const lb = bump(f, LOOK_BACK[0], LOOK_BACK[1], 28);
+  yaw += 2.75 * lb;
+  pitch -= 0.06 * lb;
   // wind gust makes the head turn away
-  yaw += -0.12 * bump(f, 228, 250, 10);
-  roll += 0.12 * bump(f, 228, 252, 8);
+  yaw += -0.12 * bump(f, STUMBLE[0] - 32, STUMBLE[0] - 10, 10);
+  roll += 0.12 * bump(f, STUMBLE[0] - 32, STUMBLE[0] - 8, 8);
   // stumble
   const st = bump(f, STUMBLE[0], STUMBLE[1] - 10, 5);
   pitch -= 0.75 * st;
@@ -93,26 +109,40 @@ export const povAt = (f: number): Pov => {
   pitch -= 0.08 * (bump(f, PUSH1[0], PUSH1[1], 6) + bump(f, PUSH2[0], PUSH2[1], 6));
   pitch -= 0.75 * bump(f, SLUMP[0], SLUMP[1], 10);
   // despair, looking at the sky -> the bolt strikes the keep
-  pitch += 0.62 * bump(f, 548, 566, 8) * (1 - range(f, 566, 600));
+  pitch += 0.62 * bump(f, DESPAIR[0], DESPAIR[1], 8) * (1 - range(f, DESPAIR[1], DESPAIR[1] + 34));
   // recoil after the strike
   const rc = bump(f, RECOIL[0], RECOIL[1], 4);
-  p.z += 0.55 * smooth(range(f, RECOIL[0], RECOIL[0] + 8)) * (1 - smooth(range(f, RECOIL[1], 600)));
+  p.z += 0.55 * smooth(range(f, RECOIL[0], RECOIL[0] + 8)) * (1 - smooth(range(f, RECOIL[1], RECOIL[1] + 14)));
   roll += 0.08 * rc;
   // look around the courtyard
   yaw += -0.75 * bump(f, LOOK_TOWER[0], LOOK_TOWER[1], 12);
   pitch += 0.32 * bump(f, LOOK_TOWER[0], LOOK_TOWER[1], 12);
-  pitch += 0.25 * bump(f, 688, 700, 6); // dark windows
-  pitch -= 0.3 * bump(f, 712, 740, 8); // watch the steps
+  // the dark window where something stares back
+  const lw = bump(f, LOOK_WINDOW[0], LOOK_WINDOW[1], 14);
+  {
+    const a = aim(p, [0, 11.9, -3.42], yaw);
+    yaw = lerp(yaw, a.yaw, lw);
+    pitch = lerp(pitch, a.pitch, lw);
+  }
+  fov -= 14 * bump(f, LOOK_WINDOW[0] + 15, LOOK_WINDOW[1] - 5, 10); // slow push-in
+  pitch -= 0.3 * bump(f, STEPS[0], STEPS[1], 8); // watch the steps
   // under the roof: turn back to watch the storm
   // wipe face
   pitch -= 0.05 * bump(f, WIPE[0], WIPE[1], 5);
   // sit down
-  pitch -= 0.12 * bump(f, SIT[0] + 10, 930, 10);
+  pitch -= 0.12 * bump(f, SIT[0] + 10, SIT[1] + 30, 10);
+  // look up at the lantern nobody should have lit
+  const ll = bump(f, LOOK_LANTERN[0], LOOK_LANTERN[1], 16);
+  {
+    const a = aim(p, [-1.9 + Math.sin(t * 2.6) * 0.1, 3.7, 1.45], yaw);
+    yaw = lerp(yaw, a.yaw, ll);
+    pitch = lerp(pitch, a.pitch, ll);
+  }
   // yawn
   pitch += 0.3 * bump(f, YAWN[0], YAWN[1], 10);
   // nodding off
-  if (f > 975) {
-    const k = range(f, 975, EYES_SHUT);
+  if (f > YAWN[1] + 5) {
+    const k = range(f, YAWN[1] + 5, EYES_SHUT);
     pitch -= 0.35 * k + 0.12 * Math.max(0, Math.sin(k * 14));
     roll += 0.38 * smooth(k);
     p.y -= 0.12 * smooth(k);
@@ -266,6 +296,7 @@ export const Scene: React.FC<{frame: number}> = ({frame}) => {
       <Lantern frame={frame} gust={gust} />
       <RoofDrips frame={frame} />
       <Stranger frame={frame} />
+      <WindowEyes frame={frame} />
       <group position={pos} rotation={[0, rotY, 0]}>
         <Arkand pose={pose} pov />
       </group>

@@ -23,3 +23,9 @@ npx remotion studio                # pratinjau
 npx remotion render Arkand out/arkand.mp4 --concurrency=1
 ```
 `remotion.config.ts` memakai Chromium di /opt/pw-browsers (sesuaikan atau hapus baris itu di laptop).
+
+## Versi 3 (POV, naratif, 81 detik)
+- Dinding & bata istana: bata merah/coklat bertekstur.
+- Latar: ibukota kerajaan abad pertengahan (rumah atap runcing, tembok kota, istana raja), bukan kota modern.
+- Narasi: 13 klip dari Google AI Studio (speaker **Fin**). Naskah, nama file, dan arahan gaya ada di `NASKAH-NARASI.md`.
+  Taruh file di `public/narasi/`, jalankan `node scripts/prep-narasi.ts`, lalu render ulang.

@@ -2,10 +2,10 @@ import React from 'react';
 import {T, rand} from './toon';
 import {gateLeftAngle, gateRightAngle, LOCK_BREAK, FPS} from './timeline';
 
-const STONE = '#7d8494';
-const STONE_D = '#5f6576';
-const STONE_L = '#959cab';
-const ROOF = '#2f5d62';
+const STONE = '#9c4a32';
+const STONE_D = '#6e3b2a';
+const STONE_L = '#b8704f';
+const ROOF = '#4a3a33';
 const WOOD = '#5b3d2c';
 const VINE = '#3f6b3a';
 const IRON = '#2b2d36';
@@ -75,7 +75,7 @@ export const Palace: React.FC<{frame: number}> = ({frame}) => {
         [7.0, 11.4],
       ].map(([cx, w], i) => (
         <group key={i}>
-          <T kind="box" args={[w, 3.6, 0.7]} color={STONE} ol={0.05} position={[cx, 1.8, 6.5]} />
+          <T kind="box" args={[w, 3.6, 0.7]} color={STONE} brick ol={0.05} position={[cx, 1.8, 6.5]} />
           <T kind="box" args={[w, 0.25, 0.85]} color={STONE_L} ol={0.04} position={[cx, 3.6, 6.5]} />
           <Crenels x0={cx - w / 2} x1={cx + w / 2} y={3.7} z={6.5} skip={i ? [2, 3, 4] : [7]} />
         </group>
@@ -99,7 +99,7 @@ export const Palace: React.FC<{frame: number}> = ({frame}) => {
       {/* gate pillars */}
       {[-1.6, 1.6].map((x, i) => (
         <group key={i}>
-          <T kind="box" args={[0.9, 4.9, 0.95]} color={STONE_L} ol={0.05} position={[x, 2.45, 6.5]} />
+          <T kind="box" args={[0.9, 4.9, 0.95]} color={STONE_L} brick="#e0b8a0" ol={0.05} position={[x, 2.45, 6.5]} />
           <T kind="box" args={[1.1, 0.3, 1.15]} color={STONE} ol={0.04} position={[x, 5.0, 6.5]} />
           {i === 0 ? (
             <T kind="sphere" args={[0.42, 18, 14]} color={STONE_L} ol={0.04} position={[x, 5.55, 6.5]} />
@@ -134,7 +134,7 @@ export const Palace: React.FC<{frame: number}> = ({frame}) => {
       ))}
 
       {/* ---------- terrace (teras) ---------- */}
-      <T kind="box" args={[10, 1.0, 3.4]} color={STONE} ol={0.05} position={[0, 0.5, -0.3]} />
+      <T kind="box" args={[10, 1.0, 3.4]} color={STONE} brick ol={0.05} position={[0, 0.5, -0.3]} />
       <T kind="box" args={[10.2, 0.12, 3.6]} color={STONE_L} ol={0.03} position={[0, 1.0, -0.3]} />
       {/* stairs: 4 steps between z=3.0 and z=1.4 */}
       {[0, 1, 2, 3].map((i) => (
@@ -157,7 +157,7 @@ export const Palace: React.FC<{frame: number}> = ({frame}) => {
       <T kind="box" args={[1.2, 0.3, 0.9]} color={DARK} ol={0} position={[2.6, 5.62, 0.7]} rotation={[0.45, 0, 0]} />
 
       {/* ---------- main hall ---------- */}
-      <T kind="box" args={[13, 7.5, 6]} color={STONE} ol={0.06} position={[0, 3.75, -5.0]} />
+      <T kind="box" args={[13, 7.5, 6]} color={STONE} brick ol={0.06} position={[0, 3.75, -5.0]} />
       <T kind="box" args={[13.4, 0.4, 6.4]} color={STONE_L} ol={0.05} position={[0, 7.6, -5.0]} />
       <Crenels x0={-6.5} x1={6.5} y={7.8} z={-2.1} skip={[4, 9]} />
       {/* boarded door */}
@@ -180,14 +180,14 @@ export const Palace: React.FC<{frame: number}> = ({frame}) => {
       <Vines x={4.6} y={4.6} z={-1.9} n={9} seed={120} />
 
       {/* ---------- central keep ---------- */}
-      <T kind="box" args={[5, 6, 5]} color={STONE_L} ol={0.06} position={[0, 10.5, -6.0]} />
+      <T kind="box" args={[5, 6, 5]} color={STONE_L} brick="#d9b49c" ol={0.06} position={[0, 10.5, -6.0]} />
       <T kind="cone" args={[3.9, 4.2, 4]} color={ROOF} ol={0.06} position={[0, 15.6, -6.0]} rotation={[0, Math.PI / 4, 0]} />
-      <T kind="box" args={[1.0, 1.6, 0.1]} color={DARK} ol={0.03} position={[0, 10.8, -3.48]} />
+      <T kind="box" args={[1.2, 1.8, 0.1]} color={DARK} ol={0.04} position={[0, 12.0, -3.48]} />
       {/* ---------- side towers ---------- */}
-      <T kind="cyl" args={[1.7, 1.9, 11, 20]} color={STONE} ol={0.06} position={[-7.6, 5.5, -3.0]} />
+      <T kind="cyl" args={[1.7, 1.9, 11, 20]} color={STONE} brick ol={0.06} position={[-7.6, 5.5, -3.0]} />
       <T kind="cyl" args={[2.0, 2.0, 0.5, 20]} color={STONE_L} ol={0.05} position={[-7.6, 11.2, -3.0]} />
       <T kind="cone" args={[2.4, 4.0, 20]} color={ROOF} ol={0.06} position={[-7.6, 13.4, -3.0]} />
-      <T kind="cyl" args={[1.7, 1.9, 8.2, 20]} color={STONE_D} ol={0.06} position={[7.6, 4.1, -3.0]} />
+      <T kind="cyl" args={[1.7, 1.9, 8.2, 20]} color={STONE_D} brick="#c9a08a" ol={0.06} position={[7.6, 4.1, -3.0]} />
       {/* broken tower top: tilted, half-collapsed roof */}
       <T kind="cone" args={[2.3, 3.2, 20]} color={ROOF} ol={0.06} position={[8.2, 8.9, -3.0]} rotation={[0.1, 0, -0.55]} />
       {[0, 1, 2].map((i) => (
