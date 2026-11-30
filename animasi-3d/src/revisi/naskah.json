@@ -1,0 +1,158 @@
+[
+ {
+  "file": "TRD-N01_narator.wav",
+  "voice": "Arlo",
+  "style": "Narator trailer film, suara dalam, tenang, sedikit misterius, tempo pelan",
+  "text": "Tahun dua ribu seratus delapan puluh tujuh. Kapal induk Nusantara Tujuh sedang dalam perjalanan pulang ke Bumi."
+ },
+ {
+  "file": "TRD-N02_narator.wav",
+  "voice": "Arlo",
+  "style": "Pelan, menegangkan, berbisik di akhir",
+  "text": "Tapi malam itu... mereka tidak sendirian."
+ },
+ {
+  "file": "TRD-A01_aldi.wav",
+  "voice": "Daro",
+  "style": "Panik, berteriak di tengah alarm, napas terengah",
+  "text": "Arkand! Ke hangar, sekarang!"
+ },
+ {
+  "file": "TRD-K01_arkand.wav",
+  "voice": "Fin",
+  "style": "Tegang, berlari, berteriak",
+  "text": "Lambung kapal jebol! Cepat, Aldi!"
+ },
+ {
+  "file": "TRD-A02_aldi.wav",
+  "voice": "Daro",
+  "style": "Berteriak sambil berlari, mendesak",
+  "text": "Lewat sini! Pintunya mau tertutup!"
+ },
+ {
+  "file": "TRD-K02_arkand.wav",
+  "voice": "Fin",
+  "style": "Lega sekaligus panik",
+  "text": "Itu kapal kecilnya! Masuk!"
+ },
+ {
+  "file": "TRD-K03_arkand.wav",
+  "voice": "Fin",
+  "style": "Tegas, fokus, menahan napas",
+  "text": "Pegangan, Aldi... kita meluncur!"
+ },
+ {
+  "file": "TRD-A03_aldi.wav",
+  "voice": "Daro",
+  "style": "Kaget, berteriak",
+  "text": "Awas, puing di depan!"
+ },
+ {
+  "file": "TRD-K04_arkand.wav",
+  "voice": "Fin",
+  "style": "Panik, berteriak di tengah ledakan",
+  "text": "Kita kena! Mesin kiri mati!"
+ },
+ {
+  "file": "TRD-N03_narator.wav",
+  "voice": "Arlo",
+  "style": "Narator dokumenter, dalam, dramatis, tempo sedang",
+  "text": "Dengan satu mesin yang terbakar, Arkand dan Aldi menembus atmosfer sebuah planet... yang belum pernah tercatat di peta mana pun."
+ },
+ {
+  "file": "TRD-A04_aldi.wav",
+  "voice": "Daro",
+  "style": "Ketakutan, berteriak",
+  "text": "Kita akan jatuh, Arkand!"
+ },
+ {
+  "file": "TRD-K05_arkand.wav",
+  "voice": "Fin",
+  "style": "Mengerahkan tenaga, berteriak keras di kata terakhir",
+  "text": "Tarik ke atas... TARIK!"
+ },
+ {
+  "file": "TRD-N04_narator.wav",
+  "voice": "Arlo",
+  "style": "Pelan, berat, penuh jeda, misterius",
+  "text": "Dan begitulah... dua penjelajah itu terdampar. Di sebuah planet... antah berantah."
+ },
+ {
+  "file": "TRD-K06_arkand.wav",
+  "voice": "Fin",
+  "style": "Baru sadar, lemah, bingung",
+  "text": "Di mana... ini?"
+ },
+ {
+  "file": "TRD-K07_arkand.wav",
+  "voice": "Fin",
+  "style": "Sedih, kecewa",
+  "text": "Kapsul kita... hancur total."
+ },
+ {
+  "file": "TRD-K08_arkand.wav",
+  "voice": "Fin",
+  "style": "Dari cemas jadi lega dan semangat",
+  "text": "Radio darurat masih nyala... Sinyal SOS terkirim!"
+ },
+ {
+  "file": "TRD-N05_narator.wav",
+  "voice": "Arlo",
+  "style": "Kagum, pelan",
+  "text": "Planet ini mirip Bumi. Tapi langitnya... punya dua matahari."
+ },
+ {
+  "file": "TRD-K09_arkand.wav",
+  "voice": "Fin",
+  "style": "Berbisik, takjub sekaligus takut",
+  "text": "Ini... bukan Bumi."
+ },
+ {
+  "file": "TRD-K10_arkand.wav",
+  "voice": "Fin",
+  "style": "Berbisik, waspada",
+  "text": "Ssst... ada yang bergerak."
+ },
+ {
+  "file": "TRD-A05_aldi.wav",
+  "voice": "Daro",
+  "style": "Ceria, lega, setengah tertawa",
+  "text": "Arkand! Ini aku!"
+ },
+ {
+  "file": "TRD-K11_arkand.wav",
+  "voice": "Fin",
+  "style": "Sangat lega dan senang",
+  "text": "Aldi! Kamu selamat!"
+ },
+ {
+  "file": "TRD-K12_arkand.wav",
+  "voice": "Fin",
+  "style": "Pelan, curiga",
+  "text": "Tunggu... batu itu..."
+ },
+ {
+  "file": "TRD-K13_arkand.wav",
+  "voice": "Fin",
+  "style": "Kaget, berteriak tertahan",
+  "text": "Barusan berkedip?!"
+ },
+ {
+  "file": "TRD-K14_arkand.wav",
+  "voice": "Fin",
+  "style": "Teriak kaget saat jatuh, panjang, ketakutan",
+  "text": "Aaaaah!"
+ },
+ {
+  "file": "TRD-N06_narator.wav",
+  "voice": "Arlo",
+  "style": "Gaya penutup serial, dalam",
+  "text": "Bersambung."
+ },
+ {
+  "file": "TRD-N07_narator.wav",
+  "voice": "Arlo",
+  "style": "Ramah tapi tetap misterius, ajakan di akhir video",
+  "text": "Penasaran kelanjutannya? Like, share, dan follow... untuk episode selanjutnya."
+ }
+]
