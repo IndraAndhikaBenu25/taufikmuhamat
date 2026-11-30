@@ -7,7 +7,7 @@ import {
 import {rand} from './toon';
 import {NARASI, lineFrames} from './narasi';
 
-const CAPTIONS = NARASI.map((l) => ({from: l.start, to: l.start + lineFrames(l), text: l.text.toUpperCase()}));
+const CAPTIONS = NARASI.filter((l) => l.caption !== false).map((l) => ({from: l.start, to: l.start + lineFrames(l), text: l.text.toUpperCase()}));
 
 const LIME = '#C8F53A';
 const INK = '#16121f';

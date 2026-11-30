@@ -2,7 +2,7 @@
 // Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 2660; // 88.7 s
+export const DURATION = 2800; // 93.3 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
