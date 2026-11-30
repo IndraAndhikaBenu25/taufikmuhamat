@@ -14,7 +14,7 @@ const items = [];
 let m;
 while ((m = re.exec(s))) items.push(m.slice(1));
 items.forEach(([id, file, start, text, gaya, spk], i) => {
-  const next = items[i + 1] ? +items[i + 1][2] : 3170;
+  const next = items[i + 1] ? +items[i + 1][2] : 3320;
   const t = +start / 30;
   const mm = Math.floor(t / 60), ss = (t % 60).toFixed(1).padStart(4, '0');
   out.push(`## ${id}. ${file}\n- **Speaker:** ${NAME[spk]} → \`${VOICE[spk]}\`\n- **Mulai di video:** ${mm}:${ss}  ·  **Maks. durasi:** ${((next - start) / 30).toFixed(1)} detik\n- **Kalimat:** ${text}\n- **Teks untuk AI Studio:**\n\n\`\`\`\n${gaya}: ${text}\n\`\`\`\n`);

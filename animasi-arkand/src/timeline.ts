@@ -2,7 +2,7 @@
 // Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 3170; // 105.7 s
+export const DURATION = 3320; // 110.7 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -24,40 +24,40 @@ export const bump = (f: number, a: number, b: number, e = 10) => smooth(range(f,
 // ---------- story beats ----------
 export const EYES_OPEN = 50;
 export const LOOK_PALACE: [number, number] = [100, 160];
-export const LOOK_BACK: [number, number] = [212, 318]; // look back at the city that rejected him
-export const WALK_START = 330;
+export const LOOK_BACK: [number, number] = [258, 372]; // look back at the city that rejected him
+export const WALK_START = 385;
 export const SHIELD: [number, number] = [380, 820];
-export const STUMBLE: [number, number] = [650, 678];
+export const STUMBLE: [number, number] = [660, 688];
 export const ARRIVE = 840;
-export const LOOK_UP: [number, number] = [850, 885];
-export const LOOK_LOCK: [number, number] = [892, 920];
-export const PUSH1: [number, number] = [940, 1010];
-export const SLUMP: [number, number] = [1035, 1110];
-export const PUSH2: [number, number] = [1120, 1162];
-export const DESPAIR: [number, number] = [1168, 1188];
-export const LOCK_BREAK = 1190;
-export const RECOIL: [number, number] = [1190, 1220];
-export const GATE_LEAVE = 1245;
-export const LOOK_TOWER: [number, number] = [1228, 1265];
-export const LOOK_WINDOW: [number, number] = [1300, 1380]; // glowing eyes in the dark window
-export const STEPS: [number, number] = [1460, 1505];
-export const SHELTER = 1560; // under the roof from here on
-export const TURN: [number, number] = [1558, 1590];
-export const WIPE: [number, number] = [1605, 1640];
-export const SIT: [number, number] = [1650, 1690];
-export const LOOK_LANTERN: [number, number] = [1960, 2045];
-export const YAWN: [number, number] = [2148, 2193];
-export const EYES_SHUT = 2575;
-export const PEEK: [number, number] = [2622, 2700]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
-export const END_TITLE = 2666; // BERSAMBUNG over the slow-motion shot
-export const SLOWMO_START = 2646;
+export const LOOK_UP: [number, number] = [850, 950];
+export const LOOK_LOCK: [number, number] = [1042, 1070];
+export const PUSH1: [number, number] = [1090, 1160];
+export const SLUMP: [number, number] = [1185, 1260];
+export const PUSH2: [number, number] = [1270, 1312];
+export const DESPAIR: [number, number] = [1318, 1338];
+export const LOCK_BREAK = 1340;
+export const RECOIL: [number, number] = [1340, 1370];
+export const GATE_LEAVE = 1395;
+export const LOOK_TOWER: [number, number] = [1378, 1415];
+export const LOOK_WINDOW: [number, number] = [1450, 1530]; // glowing eyes in the dark window
+export const STEPS: [number, number] = [1610, 1655];
+export const SHELTER = 1710; // under the roof from here on
+export const TURN: [number, number] = [1708, 1740];
+export const WIPE: [number, number] = [1755, 1790];
+export const SIT: [number, number] = [1800, 1840];
+export const LOOK_LANTERN: [number, number] = [2110, 2195];
+export const YAWN: [number, number] = [2298, 2343];
+export const EYES_SHUT = 2725;
+export const PEEK: [number, number] = [2772, 2850]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
+export const END_TITLE = 2816; // BERSAMBUNG over the slow-motion shot
+export const SLOWMO_START = 2796;
 export const SLOWMO_RATE = 0.2;
-export const CTA_START = 2882; // like / share / komen
+export const CTA_START = 3032; // like / share / komen
 /** real frame -> frame of the 3D scene (slows down for the cliffhanger) */
 export const sceneFrame = (f: number) => (f < SLOWMO_START ? f : SLOWMO_START + (f - SLOWMO_START) * SLOWMO_RATE);
 
 // ---------- lightning ----------
-export const LIGHTNING = [165, 540, 1186, 1600, 2624];
+export const LIGHTNING = [165, 540, 1336, 1750, 2774];
 export const CLOSE_STRIKE = 2; // index of the bolt that hits the keep
 export const flashAt = (f: number) => {
   let v = 0;
@@ -183,13 +183,13 @@ export const lidAt = (f: number) => {
   if (f < 110) c = 1 - smooth(range(f, EYES_OPEN, 75)) + bump(f, 84, 89, 5) * 0.9;
   // normal blinks
   const b = (f + 17) % 97;
-  if (f >= 110 && f < 2198 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
+  if (f >= 110 && f < 2348 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
   // flinch at lightning
   for (const L of LIGHTNING) if (f >= L && f < L + 7 && f < EYES_SHUT) c = Math.max(c, 0.75 * Math.sin(((f - L) / 7) * Math.PI));
   // sleepy
-  if (f >= 2198) {
+  if (f >= 2348) {
     const seq: [number, number][] = [
-      [2198, 0.1], [2260, 0.45], [2290, 0.15], [2350, 0.6], [2395, 0.3], [2460, 0.78], [2500, 0.5], [2545, 0.9], [EYES_SHUT, 1],
+      [2348, 0.1], [2410, 0.45], [2440, 0.15], [2500, 0.6], [2545, 0.3], [2610, 0.78], [2650, 0.5], [2695, 0.9], [EYES_SHUT, 1],
     ];
     let v = seq[0][1];
     for (let i = 0; i < seq.length - 1; i++) {
