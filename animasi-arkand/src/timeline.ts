@@ -2,7 +2,7 @@
 // Version 4: first-person POV, narrated, slow-motion cliffhanger + call to action.
 
 export const FPS = 30;
-export const DURATION = 3320; // 110.7 s
+export const DURATION = 3445; // 114.8 s
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
 
@@ -39,25 +39,25 @@ export const LOCK_BREAK = 1340;
 export const RECOIL: [number, number] = [1340, 1370];
 export const GATE_LEAVE = 1395;
 export const LOOK_TOWER: [number, number] = [1378, 1415];
-export const LOOK_WINDOW: [number, number] = [1450, 1530]; // glowing eyes in the dark window
-export const STEPS: [number, number] = [1610, 1655];
-export const SHELTER = 1710; // under the roof from here on
-export const TURN: [number, number] = [1708, 1740];
-export const WIPE: [number, number] = [1755, 1790];
-export const SIT: [number, number] = [1800, 1840];
-export const LOOK_LANTERN: [number, number] = [2110, 2195];
-export const YAWN: [number, number] = [2298, 2343];
-export const EYES_SHUT = 2725;
-export const PEEK: [number, number] = [2772, 2850]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
-export const END_TITLE = 2816; // BERSAMBUNG over the slow-motion shot
-export const SLOWMO_START = 2796;
+export const LOOK_WINDOW: [number, number] = [1580, 1662]; // glowing eyes in the dark window
+export const STEPS: [number, number] = [1735, 1780];
+export const SHELTER = 1835; // under the roof from here on
+export const TURN: [number, number] = [1833, 1865];
+export const WIPE: [number, number] = [1880, 1915];
+export const SIT: [number, number] = [1925, 1965];
+export const LOOK_LANTERN: [number, number] = [2235, 2320];
+export const YAWN: [number, number] = [2423, 2468];
+export const EYES_SHUT = 2850;
+export const PEEK: [number, number] = [2897, 2975]; // eyes snap open: someone at the gate (ends in slow-mo, scene time)
+export const END_TITLE = 2941; // BERSAMBUNG over the slow-motion shot
+export const SLOWMO_START = 2921;
 export const SLOWMO_RATE = 0.2;
-export const CTA_START = 3032; // like / share / komen
+export const CTA_START = 3157; // like / share / komen
 /** real frame -> frame of the 3D scene (slows down for the cliffhanger) */
 export const sceneFrame = (f: number) => (f < SLOWMO_START ? f : SLOWMO_START + (f - SLOWMO_START) * SLOWMO_RATE);
 
 // ---------- lightning ----------
-export const LIGHTNING = [165, 540, 1336, 1750, 2774];
+export const LIGHTNING = [165, 540, 1336, 1875, 2899];
 export const CLOSE_STRIKE = 2; // index of the bolt that hits the keep
 export const flashAt = (f: number) => {
   let v = 0;
@@ -96,6 +96,8 @@ const PATH: Key[] = [
   [ARRIVE, -0.2, 8.15],
   [GATE_LEAVE - 15, -0.2, 8.15],
   [GATE_LEAVE + 25, -0.45, 6.0],
+  [GATE_LEAVE + 70, -0.45, 5.6], // stops in the courtyard, looking around
+  [LOOK_WINDOW[1] - 5, -0.45, 5.6],
   [STEPS[0] - 30, -0.45, 3.3],
   [STEPS[1], -0.45, 1.3],
   [SHELTER + 5, -0.6, -1.1],
@@ -124,13 +126,8 @@ const posRaw = (f: number) => {
         t = clamp(g / (f1 - f0 - lost));
         t = 1 - Math.pow(1 - t, 1.3);
       }
-      if (i === 4) {
-        // slow, cautious walk across the courtyard (pause while looking at the window)
-        const pause = 30;
-        const g = f - f0 - pause * smooth(range(f, LOOK_WINDOW[0], LOOK_WINDOW[0] + 35));
-        t = clamp(g / (f1 - f0 - pause));
-      }
-      if (i === 6) t = 1 - Math.pow(1 - t, 1.35);
+      if (i === 4 || i === 6) t = smooth(t); // ease in/out of the stop
+      if (i === 8) t = 1 - Math.pow(1 - t, 1.35);
       return {x: lerp(x0, x1, t), z: lerp(z0, z1, t)};
     }
   }
@@ -183,13 +180,13 @@ export const lidAt = (f: number) => {
   if (f < 110) c = 1 - smooth(range(f, EYES_OPEN, 75)) + bump(f, 84, 89, 5) * 0.9;
   // normal blinks
   const b = (f + 17) % 97;
-  if (f >= 110 && f < 2348 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
+  if (f >= 110 && f < 2473 && b < 5) c = Math.max(c, Math.sin((b / 5) * Math.PI));
   // flinch at lightning
   for (const L of LIGHTNING) if (f >= L && f < L + 7 && f < EYES_SHUT) c = Math.max(c, 0.75 * Math.sin(((f - L) / 7) * Math.PI));
   // sleepy
-  if (f >= 2348) {
+  if (f >= 2473) {
     const seq: [number, number][] = [
-      [2348, 0.1], [2410, 0.45], [2440, 0.15], [2500, 0.6], [2545, 0.3], [2610, 0.78], [2650, 0.5], [2695, 0.9], [EYES_SHUT, 1],
+      [2473, 0.1], [2535, 0.45], [2565, 0.15], [2625, 0.6], [2670, 0.3], [2735, 0.78], [2775, 0.5], [2820, 0.9], [EYES_SHUT, 1],
     ];
     let v = seq[0][1];
     for (let i = 0; i < seq.length - 1; i++) {
