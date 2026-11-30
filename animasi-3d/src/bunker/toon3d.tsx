@@ -1,5 +1,8 @@
 // Toon-shaded 3D building blocks: cel shading (3 tones) + black "inverted hull" outlines.
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
+
+// When true (inside <RealCtx.Provider value>), every Toon/ToonBox renders physically based (realistic) instead of cel-shaded.
+export const RealCtx = React.createContext(false);
 import * as THREE from "three";
 
 const cache = new Map<string, THREE.Texture>();
@@ -111,7 +114,18 @@ type TP = {
 };
 
 // any shape: toon material + a slightly bigger back-facing black copy (the outline)
-export const Toon: React.FC<TP> = ({ position, rotation, scale, color, map, ow = 0.045, children, emissive, noOutline }) => (
+export const Toon: React.FC<TP & { rough?: number; metal?: number }> = ({ position, rotation, scale, color, map, ow = 0.045, children, emissive, noOutline, rough = 0.65, metal = 0 }) => {
+  const real = useContext(RealCtx);
+  if (real)
+    return (
+      <group position={position} rotation={rotation} scale={scale as never}>
+        <mesh castShadow receiveShadow>
+          {children}
+          <meshStandardMaterial color={color} map={map ?? null} roughness={rough} metalness={metal} emissive={emissive ?? "#000"} emissiveIntensity={emissive ? 0.8 : 0} />
+        </mesh>
+      </group>
+    );
+  return (
   <group position={position} rotation={rotation} scale={scale as never}>
     <mesh>
       {children}
@@ -124,10 +138,20 @@ export const Toon: React.FC<TP> = ({ position, rotation, scale, color, map, ow =
       </mesh>
     )}
   </group>
-);
+  );
+};
 
 // boxes get an even outline thickness on every side
-export const ToonBox: React.FC<{ size: [number, number, number]; position?: [number, number, number]; rotation?: [number, number, number]; color: string; map?: THREE.Texture; t?: number }> = ({ size, position, rotation, color, map, t = 0.03 }) => (
+export const ToonBox: React.FC<{ size: [number, number, number]; position?: [number, number, number]; rotation?: [number, number, number]; color: string; map?: THREE.Texture; t?: number; rough?: number; metal?: number }> = ({ size, position, rotation, color, map, t = 0.03, rough = 0.6, metal = 0.15 }) => {
+  const real = useContext(RealCtx);
+  if (real)
+    return (
+      <mesh position={position} rotation={rotation} castShadow receiveShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial color={color} map={map ?? null} roughness={rough} metalness={metal} />
+      </mesh>
+    );
+  return (
   <group position={position} rotation={rotation}>
     <mesh>
       <boxGeometry args={size} />
@@ -138,7 +162,8 @@ export const ToonBox: React.FC<{ size: [number, number, number]; position?: [num
       <meshBasicMaterial color={OUT} side={THREE.BackSide} />
     </mesh>
   </group>
-);
+  );
+};
 
 // a capsule "limb" from a to b
 export const Limb: React.FC<{ a: THREE.Vector3; b: THREE.Vector3; r: number; color: string; rings?: number; ringColor?: string }> = ({ a, b, r, color, rings = 0, ringColor }) => {

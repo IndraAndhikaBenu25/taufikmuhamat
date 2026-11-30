@@ -9,12 +9,14 @@ import { TemplateEpisode, TEMPLATE_DURATION } from "./template/Template";
 import { BunkerFilm, BUNKER_DURATION } from "./bunker/Bunker";
 import { StrandedFilm, STRANDED_DURATION } from "./stranded/Stranded";
 import { FullEpisode, FULL_DURATION } from "./escape/Escape";
+import { TerdamparRevisi, REVISI_DURATION } from "./revisi/Revisi";
 
 export const MyComposition = () => {
   return (
     <>
       <Composition id="WarungKopi3D" component={MyComponent} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="Antariksa" component={SpaceFilm} durationInFrames={SPACE_DURATION} fps={FPS} width={1080} height={1920} />
+      <Composition id="TerdamparRevisi" component={TerdamparRevisi} durationInFrames={REVISI_DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="TerdamparFull" component={FullEpisode} durationInFrames={FULL_DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="TerdamparPart1" component={StrandedFilm} durationInFrames={STRANDED_DURATION} fps={FPS} width={1080} height={1920} />
       <Composition id="BertahanPart1" component={BunkerFilm} durationInFrames={BUNKER_DURATION} fps={FPS} width={1080} height={1920} />
